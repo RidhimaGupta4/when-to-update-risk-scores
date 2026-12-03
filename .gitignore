@@ -4,3 +4,4 @@ __pycache__/
 results/sim/dev/
 data/
 *.egg-info/
+stan/joint_model
