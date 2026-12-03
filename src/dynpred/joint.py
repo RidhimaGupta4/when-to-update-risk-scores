@@ -173,3 +173,81 @@ def predict_joint(draws: dict, lm_test: dict[float, pd.DataFrame], visits_test: 
             risk_acc += np.sum(wts * (1.0 - np.exp(-H_win)), axis=1)
         out[s] = np.clip(risk_acc / len(sel), 1e-6, 1 - 1e-6)
     return out
+
+
+STAN_FILE = __import__("pathlib").Path(__file__).resolve().parents[2] / "stan" / "joint_model.stan"
+_STAN_MODEL = None
+
+
+def fit_joint_stan(patients: pd.DataFrame, visits: pd.DataFrame, seed: int) -> dict:
+    """Same model as `joint_model`, fitted with Stan (CmdStan via cmdstanpy).
+    Same sampler settings: NUTS, 2 chains x (400 warmup + 400 draws), target acceptance 0.9."""
+    global _STAN_MODEL
+    import logging
+
+    import cmdstanpy
+    logging.getLogger("cmdstanpy").setLevel(logging.ERROR)
+    if _STAN_MODEL is None:
+        _STAN_MODEL = cmdstanpy.CmdStanModel(stan_file=str(STAN_FILE))
+    assert np.all(patients["id"].to_numpy() == np.arange(len(patients))), "ids must be 0..N-1"
+    data = {"N": len(patients), "M": len(visits), "id": (visits["id"].to_numpy() + 1).astype(int),
+            "t_obs": visits["t"].to_numpy(), "y": visits["y"].to_numpy(), "X": patients["X"].to_numpy(),
+            "G": patients["G"].to_numpy(float), "T": patients["T_obs"].to_numpy(),
+            "delta": patients["delta"].to_numpy(float), "K": GL_K, "gl_x": GL_X, "gl_w": GL_W}
+    fit = _STAN_MODEL.sample(data=data, chains=CHAINS, parallel_chains=CHAINS, iter_warmup=ITER_WARMUP,
+                             iter_sampling=ITER_SAMPLING, seed=seed, adapt_delta=TARGET_ACCEPT,
+                             show_progress=False, show_console=False)
+    draws = {k: fit.stan_variable(k) for k in GLOBAL_PARAMS}
+    draws["Sigma_b"] = fit.stan_variable("Sigma_b")
+    # convergence diagnostics computed with the SAME function as the NumPyro fits (comparable numbers)
+    from numpyro.diagnostics import summary
+    grouped = {k: fit.stan_variable(k).reshape(CHAINS, ITER_SAMPLING) for k in GLOBAL_PARAMS}
+    summ = summary(grouped, group_by_chain=True)
+    div = fit.method_variables()["divergent__"]
+    draws["diagnostics"] = {
+        "max_rhat_global": float(max(np.max(v["r_hat"]) for v in summ.values())),
+        "min_ess_bulk_global": float(min(np.min(v["n_eff"]) for v in summ.values())),
+        "divergences": int(np.sum(div)),
+    }
+    return draws
+
+
+# ------------------------------------------------------------------------------- Stan engine
+from pathlib import Path as _Path
+
+STAN_FILE = _Path(__file__).resolve().parents[2] / "stan" / "joint_model.stan"
+_STAN_MODEL = None
+
+
+def _stan_model():
+    global _STAN_MODEL
+    if _STAN_MODEL is None:
+        import logging
+
+        import cmdstanpy
+        logging.getLogger("cmdstanpy").setLevel(logging.ERROR)
+        _STAN_MODEL = cmdstanpy.CmdStanModel(stan_file=str(STAN_FILE))
+    return _STAN_MODEL
+
+
+def fit_joint_stan(patients: pd.DataFrame, visits: pd.DataFrame, seed: int) -> dict:
+    """Same model, priors, quadrature and NUTS settings as fit_joint, run in CmdStan."""
+    from cmdstanpy import from_csv  # noqa: F401  (ensures cmdstanpy is importable)
+    assert np.all(patients["id"].to_numpy() == np.arange(len(patients))), "ids must be 0..N-1"
+    data = {"N": len(patients), "M": len(visits), "id": (visits["id"].to_numpy() + 1).astype(int),
+            "t_obs": visits["t"].to_numpy(), "y": visits["y"].to_numpy(), "X": patients["X"].to_numpy(),
+            "G": patients["G"].to_numpy(float), "T": patients["T_obs"].to_numpy(),
+            "delta": patients["delta"].to_numpy(float), "K": GL_K, "gl_x": GL_X, "gl_w": GL_W}
+    fit = _stan_model().sample(data=data, chains=CHAINS, parallel_chains=CHAINS, iter_warmup=ITER_WARMUP,
+                               iter_sampling=ITER_SAMPLING, seed=seed, adapt_delta=TARGET_ACCEPT,
+                               show_progress=False, show_console=False)
+    draws = {k: np.asarray(fit.stan_variable(k)) for k in GLOBAL_PARAMS}
+    draws["Sigma_b"] = np.asarray(fit.stan_variable("Sigma_b"))
+    summ = fit.summary()
+    rhat = [c for c in summ.columns if c.lower().replace("-", "_").startswith("r_hat")][0]
+    ess = [c for c in summ.columns if "ess_bulk" in c.lower()][0]
+    g = summ.loc[GLOBAL_PARAMS]
+    div = fit.method_variables()["divergent__"]
+    draws["diagnostics"] = {"max_rhat_global": float(g[rhat].max()), "min_ess_bulk_global": float(g[ess].min()),
+                            "divergences": int(np.sum(div))}
+    return draws

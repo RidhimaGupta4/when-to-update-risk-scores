@@ -10,7 +10,7 @@ In routine health data, sicker patients are measured more often, at irregular ti
 2. When **how often** a patient is measured carries information about their health (*informative presence*), do models that use measurement timing look better than they really are?
 3. What happens when such a model is moved to a **hospital with a different measurement policy**?
 
-This repository answers them with a **simulation study in which the truth is known**, designed and reported to the ADEMP standard (Morris, White & Crowther, 2019). It compares seven methods, from a static Cox model to a Bayesian joint model, over 8 scenarios × 100 repetitions, testing each on a same-hospital set and a "new hospital" set. A real-data check on the PhysioNet/CinC 2019 ICU data (two US hospital systems) is fully built and tested; see [Part B](#part-b-real-data-check-physionet-2019).
+This repository answers them with a **simulation study in which the truth is known**, designed and reported to the ADEMP standard (Morris, White & Crowther, 2019). It compares seven methods, from a static Cox model to a Bayesian joint model, over 8 scenarios × 100 repetitions, testing each on a same-hospital set and a "new hospital" set. It then checks the lessons on **real data**: 40,336 ICU stays from the PhysioNet/CinC 2019 challenge (two US hospital systems), each hospital used once as an untouched external test. See [Part B](#part-b-real-data-check-physionet-2019).
 
 > **Why it matters.** The organisers of the PhysioNet 2019 sepsis challenge reported that algorithms which overfitted the shared databases did worse on the hidden hospital, especially when they encoded hospital-specific data-collection behaviour (Reyna et al., 2020). This study isolates that mechanism in a setting where it can be measured exactly.
 
@@ -30,7 +30,17 @@ All numbers are means over 100 repetitions, at the 2-year landmark, with trainin
 | **6** | **Visit-count features made the Cox fit numerically fragile.** In 24 of 800 repetitions (3%), all under informative visiting, the model with visit counts failed to converge with the default optimiser (26 failed fits, **20 of them silent**: a warning, not an error). The model without them never did. Found by an automated audit, fixed, and reported ([`DEVIATIONS.md`](DEVIATIONS.md)). | audit CSV |
 | **7** | **The Bayesian joint model did not earn its complexity here.** On the same repetitions, its AUC was only **−0.005 to +0.012** above landmark Cox (paired MCSE ≤ 0.003), with **no gain in net benefit** (−1 to +3 per 1,000). When misspecified (non-linear trajectories with informative visits) its calibration slope fell to **0.83**. Sampling was fragile: **18 of 100 fits** broke the pre-registered R-hat rule, 8 of them severely (R-hat 19–55: chains stuck in different modes), mostly at n = 2000. Excluding flagged fits changes no conclusion. | Fig. 6, `stan_diagnostics.csv` |
 
-**In one sentence:** update the risk score, prefer the simple landmark model unless data are plentiful, and **do not feed a model how often patients were tested** if it will be used anywhere the testing policy may differ.
+**On real ICU data (Part B)** the picture was partly confirmed and partly not:
+
+| # | Real-data finding (PhysioNet 2019, each hospital evaluated once as the external test) |
+|---|---|
+| **R1** | **Updating helped late in the stay, as the simulation predicted.** At ICU hour 48, the frozen admission score was the worst model in all four evaluations (external AUC 0.52 and 0.43). Landmark models reached 0.54–0.65. |
+| **R2** | **The measurement-frequency warning was only partly borne out.** In hospital A, adding how often labs were taken raised the logistic model's internal AUC by +0.06 to +0.09. At hospital B that gain **reversed at hours 6 and 12** (−0.01, −0.03) but **held at 24 and 48** (+0.08, +0.02), and the reverse direction showed no consistent pattern. With 59–330 sepsis cases per landmark the bootstrap intervals overlap: **inconclusive, not confirmed.** |
+| **R3** | **"Simple beats flexible" did NOT transfer.** Boosting had a higher external AUC than the landmark logistic model with the same features in 7 of 8 comparisons, for both feature sets (best: 0.70 A→B, 0.65 B→A). With about 70 sparse, non-linear features and about 19,000 patients per landmark, flexibility paid. This marks the limit of simulation finding 3, which had one biomarker and linear effects. |
+| **R4** | **Nothing transported cleanly.** The sepsis-label rate was about twice as high in A (1.1–2.4%) as in B (0.7–1.4%), so every model's calibration-in-the-large shifted at the other hospital, and no model kept a calibration slope near 1 at every landmark. |
+| **R5** | **Net benefit at the pre-registered 15% threshold was ≈ 0 for every model.** With a 1–2% event rate almost nobody crosses 15%. The threshold was set for the simulation and is uninformative here. It is reported as it is, not changed after seeing the results. |
+
+**In one sentence:** update the risk score; treat measurement-frequency features as site-specific until shown otherwise; and do not assume that the simple model wins on rich real data. The simulation's "simple beats flexible" result held in its own world but not in the ICU data.
 
 ![Results at a glance](figures/fig0_overview_heatmap.png)
 
@@ -59,7 +69,7 @@ The full protocol is in [`PROTOCOL.md`](PROTOCOL.md). It was written and **hash-
 | **Landmark Cox · bio** | Last value + recent slope (≥ 3-month span), one model per landmark (van Houwelingen, 2007) | Standard dynamic prediction |
 | **Landmark Cox · full** | bio + visits in the last year + time since last visit | Uses measurement timing (informative presence) |
 | **Boosting · bio / full** | Histogram gradient boosting on the binary window outcome, IPCW-weighted; tuned by grouped inner CV | The flexible ML alternative |
-| **Bayesian joint model** | Linear mixed model + Weibull survival linked through the current value; NUTS; posterior predictive dynamic risk with importance sampling (Rizopoulos, 2011) | The principled "hidden state" approach. **Correctly specified only in the linear scenarios.** It is misspecified when trajectories are non-linear or visits are informative, so the study is not rigged in its favour. |
+| **Bayesian joint model** | Linear mixed model + Weibull survival linked through the current value; NUTS in NumPyro, cross-checked fit by fit in **Stan** (CmdStan 2.40.0); posterior predictive dynamic risk with importance sampling (Rizopoulos, 2011) | The principled "hidden state" approach. **Correctly specified only in the linear scenarios.** It is misspecified when trajectories are non-linear or visits are informative, so the study is not rigged in its favour. |
 | **Oracle** | The true hidden state at s | Ceiling only; never observable |
 
 ---
@@ -111,18 +121,33 @@ Run on 20 repetitions per n = 500 scenario and 5 per n = 2000 scenario (the same
 
 | | |
 |---|---|
-| **Data** | PhysioNet/Computing in Cardiology Challenge 2019, CC BY 4.0. Training set A has 20,336 ICU stays and set B 20,000, from two different US hospital systems. Hourly vitals, labs and demographics. |
-| **Design** | Develop on A (with patient-grouped, nested CV). Evaluate **once** on B: the script writes a flag file and refuses a second evaluation. Reverse direction (B → A) as a secondary analysis. |
+| **Data** | PhysioNet/Computing in Cardiology Challenge 2019, CC BY 4.0. Training set A has 20,336 ICU stays and set B 20,000, from two different US hospital systems (file counts verified after download). Hourly vitals, labs and demographics. |
+| **Design** | Develop on one hospital (patient-grouped nested CV), then evaluate **once** on the other: the script writes a flag file and refuses a second evaluation. Both directions: A→B (primary) and B→A (secondary). |
 | **Landmarks / outcome** | ICU hours 6, 12, 24 and 48. Outcome: first `SepsisLabel = 1` in the next 12 hours. The label is set 6 h before the clinical sepsis time, so this targets onset about 6–18 h ahead. Leaving the ICU without a label is a non-event (cumulative-incidence estimand). |
 | **Methods** | Admission score (hour 6), landmark logistic bio/full, boosting bio/full. "bio" uses **no** missingness indicators, so it carries no testing-frequency information. "full" adds lab counts, hours since the last lab and missingness indicators. |
-| **Status** | ⚠️ **Not yet run on the real data.** PhysioNet was unreachable from the build environment. The pipeline is complete and passes end-to-end tests on synthetic files in the exact PhysioNet format, including the leakage and lock tests in `tests/test_realdata.py`. **No real-data result is claimed anywhere in this repository.** |
 
-Run it (about 42 MB download):
+**Cohorts** (at risk / sepsis cases in the next 12 h):
+
+| Landmark | Hospital A | Hospital B |
+|---|---|---|
+| 6 h | 19,473 / 330 (1.7%) | 19,615 / 152 (0.8%) |
+| 12 h | 19,531 / 250 (1.3%) | 19,191 / 129 (0.7%) |
+| 24 h | 15,596 / 164 (1.1%) | 14,357 / 113 (0.8%) |
+| 48 h | 4,756 / 112 (2.4%) | 4,116 / 59 (1.4%) |
+
+![Real data A to B](figures/fig7_realdata_A_to_B.png)
+![Real data B to A](figures/fig7_realdata_B_to_A.png)
+
+Hollow markers show cross-validated performance at the development hospital; filled markers show the single locked evaluation at the other hospital, with 95% patient-bootstrap intervals. Every number, including calibration intercepts, net benefit and the female/male subgroups, is in `results/realdata/`.
+
+**Reading.** Real ICU data are harder than the simulation: external AUCs of 0.43–0.70, few events per landmark, and large between-hospital differences in sepsis-label rates. Finding R1 supports the simulation. R2 is inconclusive. R3 contradicts the simulation and shows where its simplifying assumptions stop applying.
+
+Reproduce:
 
 ```bash
-# download training_setA/ and training_setB/ from https://physionet.org/content/challenge-2019/1.0.0/ into data/
-make realdata-dev     # development hospital only; set B is never read
-make realdata-final   # the single locked external evaluation (A -> B, then B -> A) + figure
+# download training_setA/ and training_setB/ (see the PhysioNet page) into data/
+make realdata-dev     # development hospital only; the other hospital is never read
+make realdata-final   # the single locked external evaluation (A -> B, then B -> A) + figures
 ```
 
 ---
@@ -160,6 +185,7 @@ make test        # 23 tests: leakage, correctness, Part B pipeline
 make final       # pre-registered final runs (≈ 1 h core + ≈ 1.5 h joint model on 2 CPU cores)
 make analyse     # tables with Monte Carlo SEs   -> results/tables/
 make figures     # figures (PNG + SVG)           -> figures/
+make stan-check  # Stan cross-check of the joint model (needs CmdStan; set CMDSTAN=/path/to/cmdstan)
 ```
 
 Package versions are pinned in `requirements.txt`. The final simulation outputs (one CSV per repetition) are included, so `make analyse figures` reproduces every number and figure without rerunning the simulation.
@@ -190,9 +216,9 @@ Package versions are pinned in `requirements.txt`. The final simulation outputs 
 
 - **A simulation answers "under these conditions".** The data-generating mechanism is deliberately simple: one biomarker, one event type, two visit policies. Effect sizes are specific to it. The direction of each finding, and the mechanism behind it, is the transferable part.
 - **The joint model ran on fewer repetitions** (20 per n = 500 scenario, 5 per n = 2000) because of compute (NUTS on 2 CPU cores). Its Monte Carlo SEs are larger and always shown.
-- **Planned in Stan, run in NumPyro.** CmdStan could not be installed in the build environment. The NumPyro model has the same likelihood, priors, quadrature and sampler.
+- **Joint model: NumPyro primary, Stan cross-check.** All 100 joint-model fits use NumPyro. The same model in Stan (`stan/joint_model.stan`, CmdStan 2.40.0) was refitted on the same seeds and data for 9 of 12 pre-chosen fits: repetitions 0–1 of every n = 500 scenario, plus one n = 2000 fit. The other n = 2000 Stan fits ran over 30 minutes each and were stopped. Where both engines converged (6 fits), AUC differed by **≤ 0.001** and calibration slope by ≤ 0.03. Where they did not converge, they did not converge **together**: on the n = 2000 data set where NumPyro was flagged (R-hat 1.80), Stan also failed (R-hat 2.23, 263 divergences). So the convergence problems belong to the model and data, **not to the software**. Fit-by-fit table: `results/tables/stan_vs_numpyro.csv`. `make stan-check` or `scripts/run_stan_crosscheck.py --all` refits more.
 - **Boosting used a small, fixed tuning grid** (depth 2–3, 100 or 250 trees). A larger search might narrow its gap with landmark Cox at n = 2000. It is unlikely to fix the minority under-estimation, which did not shrink with 4× more data.
-- **Part B has not been run on the real data yet** (see above). ICU hourly data also differ from the years-long primary-care records where informative presence is most studied.
+- **Part B has few events** (59–330 sepsis cases per landmark), so differences between methods are imprecise, and no paired test between methods was pre-registered. ICU hourly data also differ from the years-long primary-care records where informative presence is most studied. The 15% net-benefit threshold, fixed for the simulation, is uninformative at a 1–2% event rate.
 
 ## References
 

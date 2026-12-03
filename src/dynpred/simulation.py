@@ -34,7 +34,7 @@ def _landmarks(sim, landmarks, w, with_oracle=True):
 
 
 def run_rep(cfg: dict, trajectory: str, visits: str, n_train: int, rep: int, seed_seq: np.random.SeedSequence,
-            include_bayes: bool, only_bayes: bool = False) -> pd.DataFrame:
+            include_bayes: bool, only_bayes: bool = False, bayes_engine: str = "numpyro") -> pd.DataFrame:
     """Return one row per (test_set, method, landmark) with all performance measures."""
     landmarks, w = cfg["landmarks"], cfg["window"]
     p_train = scenario_params(cfg, trajectory, visits)
@@ -85,9 +85,10 @@ def run_rep(cfg: dict, trajectory: str, visits: str, n_train: int, rep: int, see
 
     diag = {}
     if include_bayes:
-        from .joint import fit_joint, predict_joint
+        from .joint import fit_joint, fit_joint_stan, predict_joint
         t0 = time.time()
-        draws = fit_joint(train.patients, train.visits, seed=fit_seed)
+        fitter = fit_joint_stan if bayes_engine == "stan" else fit_joint
+        draws = fitter(train.patients, train.visits, seed=fit_seed)
         diag = draws["diagnostics"]
         rng_pred = np.random.default_rng(fit_seed + 1)
         for k, sim in tests.items():

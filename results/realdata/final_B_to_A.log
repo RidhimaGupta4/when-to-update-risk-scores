@@ -1,0 +1,10 @@
+Loaded development set B: 20000 stays (30s)
+  internal CV, landmark 6h done
+  internal CV, landmark 12h done
+  internal CV, landmark 24h done
+  internal CV, landmark 48h done
+  external, landmark 6h done
+  external, landmark 12h done
+  external, landmark 24h done
+  external, landmark 48h done
+External evaluation written; EXTERNAL_EVALUATED_B_to_A.json created. Total 558s

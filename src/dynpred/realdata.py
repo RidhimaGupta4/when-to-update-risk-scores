@@ -67,15 +67,18 @@ def landmark_set(df: pd.DataFrame, s: int, w: int = WINDOW) -> pd.DataFrame:
     """Landmark data set at ICU hour s.  Only rows with ICULOS <= s feed the features."""
     first_label = df[df["SepsisLabel"] == 1].groupby("pid")["ICULOS"].min()
     last_hour = df.groupby("pid")["ICULOS"].max()
+    first_hour = df.groupby("pid")["ICULOS"].min()
     pids = last_hour.index
     onset = first_label.reindex(pids)            # NaN = never labelled
-    at_risk = (last_hour > s) & ~(onset <= s)
+    # at risk: observed at or before s (some records start after ICU hour 1, and a patient
+    # with no data yet cannot receive a prediction), still in the ICU after s, no label yet
+    at_risk = (first_hour <= s) & (last_hour > s) & ~(onset <= s)
     pids = pids[at_risk.to_numpy()]
 
     hist = df[df["pid"].isin(pids) & (df["ICULOS"] <= s)]          # LEAKAGE GUARD
     out = pd.DataFrame(index=pd.Index(pids, name="pid"))
-    out[DEMO_USED] = hist.groupby("pid")[DEMO_USED].first()
-    lo = _last_obs(hist, VITALS + LABS)
+    out[DEMO_USED] = hist.groupby("pid")[DEMO_USED].first().reindex(pids)
+    lo = _last_obs(hist, VITALS + LABS).reindex(pids)          # aligned by patient id
     out[[f"last_{c}" for c in VITALS + LABS]] = lo.to_numpy()
     past = hist[hist["ICULOS"] <= s - 6]
     lo_past = _last_obs(past, SLOPE_VITALS).reindex(pids)

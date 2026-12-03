@@ -1,0 +1,80 @@
+{
+  "evaluated_at": "2026-12-03 21:18:04",
+  "chosen_hyperparameters": {
+    "static_logistic@6": {
+      "C": 0.01
+    },
+    "lm_logistic_bio@6": {
+      "C": 0.01
+    },
+    "lm_logistic_full@6": {
+      "C": 0.01
+    },
+    "gbm_bio@6": {
+      "max_depth": 2,
+      "max_iter": 100
+    },
+    "gbm_full@6": {
+      "max_depth": 2,
+      "max_iter": 100
+    },
+    "static_logistic@12": {
+      "C": 0.01
+    },
+    "lm_logistic_bio@12": {
+      "C": 0.01
+    },
+    "lm_logistic_full@12": {
+      "C": 0.01
+    },
+    "gbm_bio@12": {
+      "max_depth": 2,
+      "max_iter": 100
+    },
+    "gbm_full@12": {
+      "max_depth": 2,
+      "max_iter": 100
+    },
+    "static_logistic@24": {
+      "C": 0.01
+    },
+    "lm_logistic_bio@24": {
+      "C": 0.01
+    },
+    "lm_logistic_full@24": {
+      "C": 0.01
+    },
+    "gbm_bio@24": {
+      "max_depth": 2,
+      "max_iter": 100
+    },
+    "gbm_full@24": {
+      "max_depth": 2,
+      "max_iter": 100
+    },
+    "static_logistic@48": {
+      "C": 0.01
+    },
+    "lm_logistic_bio@48": {
+      "C": 0.01
+    },
+    "lm_logistic_full@48": {
+      "C": 0.01
+    },
+    "gbm_bio@48": {
+      "max_depth": 2,
+      "max_iter": 100
+    },
+    "gbm_full@48": {
+      "max_depth": 2,
+      "max_iter": 100
+    }
+  },
+  "window_hours": 12,
+  "landmarks": [
+    6,
+    12,
+    24,
+    48
+  ]
+}

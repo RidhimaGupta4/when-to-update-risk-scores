@@ -1,4 +1,4 @@
-.PHONY: install test dev final analyse figures realdata-dev realdata-final all clean-dev
+.PHONY: install test dev final analyse figures realdata-dev realdata-final stan-check all clean-dev
 
 PY ?= python3
 
@@ -27,6 +27,10 @@ realdata-final:  ## Part B, the single locked external evaluation (A -> B), then
 	$(PY) scripts/run_realdata.py --dev-dir data/training_setA --dev-tag A --ext-dir data/training_setB --ext-tag B --final
 	$(PY) scripts/run_realdata.py --dev-dir data/training_setB --dev-tag B --ext-dir data/training_setA --ext-tag A --final
 	$(PY) scripts/make_realdata_figures.py
+
+stan-check:      ## refit the joint model in Stan on the same seeds and compare with NumPyro
+	$(PY) scripts/run_stan_crosscheck.py
+	$(PY) scripts/compare_stan_numpyro.py
 
 all: test final analyse figures
 
