@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+title: "When is an updating risk score worth it? A simulation study of dynamic clinical prediction with irregular, informative measurements"
+message: "If you use this code, please cite it as below."
+type: software
+authors:
+  - family-names: Gupta
+    given-names: Ridhima
+date-released: 2026-12-03
+license: MIT

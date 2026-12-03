@@ -1,0 +1,54 @@
+# Pre-registered simulation protocol (machine-readable part of PROTOCOL.md).
+# The SHA-256 of this file is stored in protocol.lock.  `run_simulation.py --mode final`
+# refuses to run if this file has changed since it was locked.
+
+study: "When is an updating risk score worth it?"
+version: "1.0"
+locked_on: "2026-12-03"
+
+landmarks: [1.0, 2.0, 3.0]          # years since baseline
+window: 2.0                          # predict events in (s, s + window]
+
+sample_sizes:
+  test: 5000                         # independent, complete follow-up
+  train: [500, 2000]                 # factor 3 of the design
+
+factors:
+  trajectory:
+    linear:     {sd_ou: 0.0}
+    nonlinear:  {sd_ou: 0.6}
+  visits:
+    regular:     {visit_regime: regular}
+    informative: {visit_regime: informative}
+
+transport:
+  # The "new hospital": same patients' biology, different measurement policy.
+  # Models trained under one visit regime are tested under the other one.
+  swap_visit_regime: true
+
+methods:
+  core: [static_cox, lm_cox_bio, lm_cox_full, gbm_bio, gbm_full, oracle]
+  bayes: [joint_bayes]
+
+repetitions:
+  core: 100                          # per scenario, all core methods
+  bayes:                             # Bayesian joint model: first R repetitions of each scenario,
+    n500: 20                         #   limited by compute (NUTS, 2 CPU cores). Same seeds as the
+    n2000: 5                         #   core runs, so comparisons with other methods are PAIRED.
+
+convergence_rule:                    # applied to every joint-model fit, decided before any final run
+  max_rhat: 1.05                     # fits above this are flagged; primary analysis keeps them,
+  report_sensitivity_excluding_flagged: true   # sensitivity analysis drops them
+
+seeds:
+  # Development runs and final runs use different root seeds so that nothing tuned
+  # during development can be fitted to the final random numbers.
+  development_root: 11111
+  final_root: 20261203
+
+primary_measures:
+  - auc                              # discrimination
+  - cal_slope                        # calibration slope (ideal 1)
+  - cal_intercept_min                # calibration-in-the-large, minority group (ideal 0)
+  - nb_15                            # net benefit at 15% risk threshold
+secondary_measures: [brier, scaled_brier, cal_intercept, oe_ratio, nb_10, nb_20, auc_min, cal_slope_min]

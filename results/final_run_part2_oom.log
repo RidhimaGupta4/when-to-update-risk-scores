@@ -1,0 +1,149 @@
+Protocol lock OK (0201d98acb77). Final root seed 20261203.
+435 repetitions to run (core, final).
+[Parallel(n_jobs=2)]: Using backend LokyBackend with 2 concurrent workers.
+[Parallel(n_jobs=2)]: Done  14 tasks      | elapsed:  1.2min
+/usr/local/lib/python3.13/site-packages/pandas/core/arraylike.py:399: RuntimeWarning: overflow encountered in exp
+  result = getattr(ufunc, method)(*inputs, **kwargs)
+[Parallel(n_jobs=2)]: Done  68 tasks      | elapsed:  5.1min
+[Parallel(n_jobs=2)]: Done 158 tasks      | elapsed: 11.0min
+[Parallel(n_jobs=2)]: Done 284 tasks      | elapsed: 20.9min
+[Parallel(n_jobs=2)]: Done 435 out of 435 | elapsed: 33.3min finished
+done
+Protocol lock OK (0201d98acb77). Final root seed 20261203.
+100 repetitions to run (bayes, final).
+[1/100] linear_regular_n500_rep000.csv
+[2/100] linear_regular_n500_rep001.csv
+[3/100] linear_regular_n500_rep002.csv
+[4/100] linear_regular_n500_rep003.csv
+[5/100] linear_regular_n500_rep004.csv
+[6/100] linear_regular_n500_rep005.csv
+[7/100] linear_regular_n500_rep006.csv
+[8/100] linear_regular_n500_rep007.csv
+[9/100] linear_regular_n500_rep008.csv
+[10/100] linear_regular_n500_rep009.csv
+[11/100] linear_regular_n500_rep010.csv
+[12/100] linear_regular_n500_rep011.csv
+[13/100] linear_regular_n500_rep012.csv
+[14/100] linear_regular_n500_rep013.csv
+[15/100] linear_regular_n500_rep014.csv
+[16/100] linear_regular_n500_rep015.csv
+[17/100] linear_regular_n500_rep016.csv
+[18/100] linear_regular_n500_rep017.csv
+[19/100] linear_regular_n500_rep018.csv
+[20/100] linear_regular_n500_rep019.csv
+[21/100] linear_regular_n2000_rep000.csv
+[22/100] linear_regular_n2000_rep001.csv
+[23/100] linear_regular_n2000_rep002.csv
+[24/100] linear_regular_n2000_rep003.csv
+[25/100] linear_regular_n2000_rep004.csv
+[26/100] linear_informative_n500_rep000.csv
+[27/100] linear_informative_n500_rep001.csv
+[28/100] linear_informative_n500_rep002.csv
+[29/100] linear_informative_n500_rep003.csv
+[30/100] linear_informative_n500_rep004.csv
+[31/100] linear_informative_n500_rep005.csv
+[32/100] linear_informative_n500_rep006.csv
+[33/100] linear_informative_n500_rep007.csv
+[34/100] linear_informative_n500_rep008.csv
+[35/100] linear_informative_n500_rep009.csv
+[36/100] linear_informative_n500_rep010.csv
+[37/100] linear_informative_n500_rep011.csv
+[38/100] linear_informative_n500_rep012.csv
+[39/100] linear_informative_n500_rep013.csv
+[40/100] linear_informative_n500_rep014.csv
+[41/100] linear_informative_n500_rep015.csv
+[42/100] linear_informative_n500_rep016.csv
+[43/100] linear_informative_n500_rep017.csv
+[44/100] linear_informative_n500_rep018.csv
+[45/100] linear_informative_n500_rep019.csv
+[46/100] linear_informative_n2000_rep000.csv
+[47/100] linear_informative_n2000_rep001.csv
+[48/100] linear_informative_n2000_rep002.csv
+[49/100] linear_informative_n2000_rep003.csv
+[50/100] linear_informative_n2000_rep004.csv
+[51/100] nonlinear_regular_n500_rep000.csv
+[52/100] nonlinear_regular_n500_rep001.csv
+[53/100] nonlinear_regular_n500_rep002.csv
+[54/100] nonlinear_regular_n500_rep003.csv
+[55/100] nonlinear_regular_n500_rep004.csv
+[56/100] nonlinear_regular_n500_rep005.csv
+[57/100] nonlinear_regular_n500_rep006.csv
+[58/100] nonlinear_regular_n500_rep007.csv
+[59/100] nonlinear_regular_n500_rep008.csv
+[60/100] nonlinear_regular_n500_rep009.csv
+[61/100] nonlinear_regular_n500_rep010.csv
+[62/100] nonlinear_regular_n500_rep011.csv
+[63/100] nonlinear_regular_n500_rep012.csv
+[64/100] nonlinear_regular_n500_rep013.csv
+[65/100] nonlinear_regular_n500_rep014.csv
+E1203 18:32:02.395908    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.399439    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.403520    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.410351    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.421875    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.425841    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.428529    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.429047    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.432191    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.434994    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.440134    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.442675    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.444572    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.445618    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.450700    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.452369    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.454378    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.456268    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.458248    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.459643    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.462112    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.467703    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.476368    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.492128    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.508211    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.511585    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.525702    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.526932    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.532443    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.533158    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.535909    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.539017    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.552801    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.555615    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.560928    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.562091    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.565058    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.567434    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.567810    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.571663    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.572891    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.575015    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.576013    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.578811    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.583386    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.586362    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.588954    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.589159    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+E1203 18:32:02.595601    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
+Traceback (most recent call last):
+  File "<repo>/scripts/run_simulation.py", line 106, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/scripts/run_simulation.py", line 95, in main
+    one(cfg, root, idx, traj, vis, n, rep, True, f)
+    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/scripts/run_simulation.py", line 52, in one
+    df = run_rep(cfg, traj, vis, n, rep, ss, include_bayes, only_bayes=include_bayes)
+  File "<repo>/src/dynpred/simulation.py", line 90, in run_rep
+    draws = fit_joint(train.patients, train.visits, seed=fit_seed)
+  File "<repo>/src/dynpred/joint.py", line 98, in fit_joint
+    mcmc.run(jax.random.PRNGKey(seed), extra_fields=("diverging",), **args)
+    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/numpyro/infer/mcmc.py", line 786, in run
+    states, last_state = pmap(partial_map_fn)(map_args)
+                         ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/jax/_src/pmap.py", line 319, in wrapped
+    out = jitted_f(*dyn_args_flat)
+jax.errors.JaxRuntimeError: INTERNAL: Failed to materialize symbols: { (<xla_jit_dylib_3>, { and_convert_fusion }) }
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

@@ -1,0 +1,103 @@
+Protocol lock OK (0201d98acb77). Final root seed 20261203.
+800 repetitions to run (core, final).
+[Parallel(n_jobs=2)]: Using backend LokyBackend with 2 concurrent workers.
+[Parallel(n_jobs=2)]: Done  14 tasks      | elapsed:   50.5s
+[Parallel(n_jobs=2)]: Done  68 tasks      | elapsed:  4.7min
+[Parallel(n_jobs=2)]: Done 158 tasks      | elapsed: 11.9min
+[Parallel(n_jobs=2)]: Done 284 tasks      | elapsed: 20.7min
+joblib.externals.loky.process_executor._RemoteTraceback: 
+"""
+Traceback (most recent call last):
+  File "/usr/local/lib/python3.13/site-packages/joblib/externals/loky/process_executor.py", line 490, in _process_worker
+    r = call_item()
+  File "/usr/local/lib/python3.13/site-packages/joblib/externals/loky/process_executor.py", line 291, in __call__
+    return self.fn(*self.args, **self.kwargs)
+           ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 607, in __call__
+    return [func(*args, **kwargs) for func, args, kwargs in self.items]
+            ~~~~^^^^^^^^^^^^^^^^^
+  File "<repo>/scripts/run_simulation.py", line 52, in one
+    df = run_rep(cfg, traj, vis, n, rep, ss, include_bayes, only_bayes=include_bayes)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/src/dynpred/simulation.py", line 65, in run_rep
+  File "<repo>/src/dynpred/methods.py", line 73, in fit_lm_cox
+    return {s: _fit_cox(df, cols, "lm_time", "lm_event") for s, df in lm_train.items()}
+               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<repo>/src/dynpred/methods.py", line 51, in _fit_cox
+    cph.fit(df[cols + [duration, event]], duration_col=duration, event_col=event)
+    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/lifelines/utils/__init__.py", line 56, in f
+    return function(model, *args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/lifelines/fitters/coxph_fitter.py", line 290, in fit
+    self._model = self._fit_model(
+                  ~~~~~~~~~~~~~~~^
+        df,
+        ^^^
+    ...<12 lines>...
+        fit_options=fit_options,
+        ^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/lifelines/fitters/coxph_fitter.py", line 610, in _fit_model
+    return self._fit_model_breslow(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/lifelines/fitters/coxph_fitter.py", line 623, in _fit_model_breslow
+    model.fit(*args, **kwargs)
+    ~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/lifelines/utils/__init__.py", line 56, in f
+    return function(model, *args, **kwargs)
+  File "/usr/local/lib/python3.13/site-packages/lifelines/fitters/coxph_fitter.py", line 1252, in fit
+    params_, ll_, variance_matrix_, baseline_hazard_, baseline_cumulative_hazard_, model = self._fit_model(
+                                                                                           ~~~~~~~~~~~~~~~^
+        X_norm,
+        ^^^^^^^
+    ...<6 lines>...
+        show_progress=show_progress,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/lifelines/fitters/coxph_fitter.py", line 1380, in _fit_model
+    beta_, ll_, hessian_ = self._newton_raphson_for_efron_model(
+                           ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        X,
+        ^^
+    ...<6 lines>...
+        **fit_options,
+        ^^^^^^^^^^^^^^
+    )
+    ^
+  File "/usr/local/lib/python3.13/site-packages/lifelines/fitters/coxph_fitter.py", line 1553, in _newton_raphson_for_efron_model
+    raise exceptions.ConvergenceError(
+        """delta contains nan value(s). Convergence halted. {0}""".format(CONVERGENCE_DOCS)
+    )
+lifelines.exceptions.ConvergenceError: delta contains nan value(s). Convergence halted. Please see the following tips in the lifelines documentation: https://lifelines.readthedocs.io/en/latest/Examples.html#problems-with-convergence-in-the-cox-proportional-hazard-model
+"""
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "<repo>/scripts/run_simulation.py", line 106, in <module>
+    main()
+    ~~~~^^
+  File "<repo>/scripts/run_simulation.py", line 100, in main
+    Parallel(n_jobs=args.jobs, verbose=5)(
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
+        delayed(one)(cfg, root, idx, traj, vis, n, rep, False, f) for idx, traj, vis, n, rep, f in tasks)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 2098, in __call__
+    return output if self.return_generator else list(output)
+                                                ~~~~^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 1704, in _get_outputs
+    yield from self._retrieve()
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 1806, in _retrieve
+    self._raise_error_fast()
+    ~~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 1885, in _raise_error_fast
+    error_job.get_result(self.timeout)
+    ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 780, in get_result
+    return self._return_or_raise()
+           ~~~~~~~~~~~~~~~~~~~~~^^
+  File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 795, in _return_or_raise
+    raise self._result
+lifelines.exceptions.ConvergenceError: delta contains nan value(s). Convergence halted. Please see the following tips in the lifelines documentation: https://lifelines.readthedocs.io/en/latest/Examples.html#problems-with-convergence-in-the-cox-proportional-hazard-model
