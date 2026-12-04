@@ -126,20 +126,7 @@ E1203 18:32:02.588954    1532 execution_engine.cc:58] LLVM compilation error: Ca
 E1203 18:32:02.589159    1531 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
 E1203 18:32:02.595601    1532 execution_engine.cc:58] LLVM compilation error: Cannot allocate memory
 Traceback (most recent call last):
-  File "<repo>/scripts/run_simulation.py", line 106, in <module>
-    main()
-    ~~~~^^
-  File "<repo>/scripts/run_simulation.py", line 95, in main
-    one(cfg, root, idx, traj, vis, n, rep, True, f)
-    ~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<repo>/scripts/run_simulation.py", line 52, in one
-    df = run_rep(cfg, traj, vis, n, rep, ss, include_bayes, only_bayes=include_bayes)
-  File "<repo>/src/dynpred/simulation.py", line 90, in run_rep
-    draws = fit_joint(train.patients, train.visits, seed=fit_seed)
-  File "<repo>/src/dynpred/joint.py", line 98, in fit_joint
-    mcmc.run(jax.random.PRNGKey(seed), extra_fields=("diverging",), **args)
-    ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "/usr/local/lib/python3.13/site-packages/numpyro/infer/mcmc.py", line 786, in run
+   File "/usr/local/lib/python3.13/site-packages/numpyro/infer/mcmc.py", line 786, in run
     states, last_state = pmap(partial_map_fn)(map_args)
                          ~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^
   File "/usr/local/lib/python3.13/site-packages/jax/_src/pmap.py", line 319, in wrapped
