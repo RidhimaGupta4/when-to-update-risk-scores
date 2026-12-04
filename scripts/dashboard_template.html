@@ -1,0 +1,569 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>When is an updating risk score worth it? · Interactive results</title>
+<meta name="description" content="Pre-registered simulation study of dynamic clinical prediction with informative measurements, with a two-hospital real-data check on PhysioNet 2019.">
+<style>
+:root{
+ --page:#f9f9f9;--surf:#ffffff;--surf2:#f4f4f2;--line:#e2e2df;--grid:#ececea;
+ --ink:#191919;--ink2:#5c5c5c;--ink3:#8a8a8a;
+ --blue:#257de0;--orange:#f47230;--aqua:#00b894;--grey:#8a8a8a;--oracle:#191919;--red:#ec4647;
+ --hero1:#0f2a4a;--hero2:#123d6b;--heroInk:#ffffff;--heroInk2:#c9d8ea;
+ --ok-bg:#e3f6ef;--ok:#0b6b51;--mx-bg:#fff1e3;--mx:#9a4a10;--no-bg:#fde8e8;--no:#9b1c1c;--sim-bg:#eef4fc;--sim:#1a5aa6;
+ --shadow:0 1px 2px rgba(0,0,0,.04),0 4px 16px rgba(0,0,0,.04);
+}
+[data-theme=dark]{
+ --page:#0b0b0b;--surf:#191919;--surf2:#222222;--line:#2e2e2e;--grid:#2a2a2a;
+ --ink:#efefef;--ink2:#9c9c9c;--ink3:#777777;
+ --blue:#338ced;--orange:#e76624;--aqua:#00a888;--grey:#8f8f8f;--oracle:#efefef;--red:#eb6263;
+ --hero1:#0c1a2b;--hero2:#10243d;--heroInk:#efefef;--heroInk2:#9fb4cc;
+ --ok-bg:#0f3328;--ok:#6fd8b3;--mx-bg:#3a2612;--mx:#f3b27a;--no-bg:#3a1616;--no:#f29a9a;--sim-bg:#132a44;--sim:#8cbcf2;
+ --shadow:none;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;color:var(--ink);background:var(--page);line-height:1.5;-webkit-font-smoothing:antialiased}
+a{color:var(--blue)}
+.topbar{position:sticky;top:0;z-index:10;background:color-mix(in srgb,var(--surf) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.topbar .in{max-width:1280px;margin:0 auto;display:flex;align-items:center;gap:10px;padding:0 20px}
+.brand{font-weight:700;font-size:14px;white-space:nowrap;padding:14px 8px 14px 0;border-right:1px solid var(--line);margin-right:6px}
+.brand span{color:var(--ink3);font-weight:500}
+nav{display:flex;gap:2px;overflow-x:auto;flex:1;scrollbar-width:none}
+nav button{border:0;background:none;padding:15px 9px 13px;font:inherit;font-size:13.5px;color:var(--ink2);cursor:pointer;border-bottom:2px solid transparent;white-space:nowrap}
+nav button:hover{color:var(--ink)}
+nav button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--blue);font-weight:600}
+.iconbtn{border:1px solid var(--line);background:var(--surf);color:var(--ink2);border-radius:8px;padding:6px 10px;font:inherit;font-size:12.5px;cursor:pointer;white-space:nowrap}
+.iconbtn:hover{color:var(--ink);border-color:var(--ink3)}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+main{max-width:1280px;margin:0 auto;padding:22px 20px 40px}
+section{display:none;animation:fade .35s ease}section.active{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){section,svg .mk{animation:none!important}html{scroll-behavior:auto}}
+.hero{background:linear-gradient(135deg,var(--hero1),var(--hero2));color:var(--heroInk);border-radius:16px;padding:34px 34px 30px;margin-bottom:18px;position:relative;overflow:hidden}
+.hero:after{content:"";position:absolute;right:-80px;top:-80px;width:360px;height:360px;border-radius:50%;background:radial-gradient(circle,rgba(51,140,237,.35),transparent 65%)}
+.hero .eyebrow{font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:var(--heroInk2);font-weight:600}
+.hero h1{font-size:34px;line-height:1.15;margin:8px 0 10px;letter-spacing:-.015em;max-width:860px}
+.hero p{color:var(--heroInk2);max-width:880px;margin:0;font-size:15.5px}
+.hero .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px;position:relative;z-index:1}
+.hero .pill{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);color:var(--heroInk);border-radius:999px;padding:5px 12px;font-size:12.5px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px;margin-bottom:18px}
+.kpi{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:18px 18px 16px;box-shadow:var(--shadow);position:relative}
+.kpi .v{font-size:32px;font-weight:750;letter-spacing:-.02em;line-height:1.05;font-variant-numeric:tabular-nums}
+.kpi .l{font-size:13px;color:var(--ink2);margin-top:8px}
+.kpi .src{font-size:11.5px;color:var(--ink3);margin-top:10px;display:flex;align-items:center;gap:6px}
+.kpi .bar{position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:20px 22px;margin-bottom:18px;box-shadow:var(--shadow)}
+.card h2{margin:0 0 4px;font-size:18px;letter-spacing:-.01em}.card h3{margin:0 0 6px;font-size:15px}
+.cardhead{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.tools{display:flex;gap:6px}
+.sub{color:var(--ink2);font-size:13.5px;margin:0 0 14px;max-width:920px}
+.stories{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:980px){.stories{grid-template-columns:1fr}}
+.story{background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;cursor:pointer;transition:transform .15s,border-color .15s}
+.story:hover{transform:translateY(-2px);border-color:var(--ink3)}
+.story .q{font-size:12px;color:var(--ink3);font-weight:600;letter-spacing:.04em;text-transform:uppercase}
+.story h3{font-size:16px;margin:6px 0 8px;line-height:1.3}
+.story p{font-size:13px;color:var(--ink2);margin:8px 0 0;flex:1}
+.story .go{font-size:13px;color:var(--blue);margin-top:10px;font-weight:600}
+.tag{display:inline-block;font-size:11.5px;font-weight:650;padding:2px 9px;border-radius:999px}
+.tag.ok{background:var(--ok-bg);color:var(--ok)}.tag.mixed{background:var(--mx-bg);color:var(--mx)}.tag.no{background:var(--no-bg);color:var(--no)}.tag.sim{background:var(--sim-bg);color:var(--sim)}
+.tag.exp{background:var(--mx-bg);color:var(--mx)}
+.controls{display:flex;flex-wrap:wrap;gap:12px 22px;align-items:flex-end;margin:6px 0 14px}
+.ctl{display:flex;flex-direction:column;gap:5px}
+.ctl>span{font-size:11.5px;color:var(--ink2);font-weight:650;letter-spacing:.02em;text-transform:uppercase}
+.seg{display:inline-flex;background:var(--surf2);border:1px solid var(--line);border-radius:8px;padding:2px;gap:2px}
+.seg button{border:0;background:transparent;padding:6px 12px;font:inherit;font-size:13px;cursor:pointer;color:var(--ink2);border-radius:6px;white-space:nowrap}
+.seg button[aria-checked=true]{background:var(--surf);color:var(--ink);font-weight:600;box-shadow:0 1px 2px rgba(0,0,0,.12)}
+select{font:inherit;font-size:13.5px;padding:7px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surf);color:var(--ink);min-width:240px}
+input[type=range]{width:280px;accent-color:var(--blue)}
+.chart{width:100%;overflow-x:auto}
+svg text{font-family:inherit}
+svg .mk{animation:pop .45s cubic-bezier(.2,.8,.2,1) both}
+@keyframes pop{from{opacity:0}to{opacity:1}}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--ink2);margin-top:10px}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.note{font-size:12.5px;color:var(--ink2);margin-top:10px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--grid);text-align:right;font-variant-numeric:tabular-nums}
+th{color:var(--ink2);font-weight:650;background:var(--surf2);position:sticky;top:0}
+th:first-child,td:first-child{text-align:left}
+.tablewrap{max-height:380px;overflow:auto;border:1px solid var(--grid);border-radius:8px;margin-top:10px}
+details summary{cursor:pointer;font-size:13px;color:var(--blue);margin-top:12px;font-weight:600}
+#tip{position:fixed;pointer-events:none;background:#111;color:#fff;font-size:12.5px;padding:9px 11px;border-radius:8px;opacity:0;transition:opacity .08s;max-width:330px;z-index:50;line-height:1.45;box-shadow:0 6px 20px rgba(0,0,0,.25)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.grid21{display:grid;grid-template-columns:2fr 1fr;gap:18px}
+@media(max-width:980px){.grid2,.grid21{grid-template-columns:1fr}.hero h1{font-size:26px}}
+.finding{display:grid;grid-template-columns:150px 1fr;gap:12px;padding:13px 0;border-bottom:1px solid var(--grid)}
+.finding:last-child{border-bottom:0}
+.finding b{font-size:14px}
+.prose p,.prose li{font-size:14px}.prose ul{padding-left:20px;margin:6px 0}
+.sees{display:grid;gap:10px}
+.see{border:1px solid var(--line);border-radius:10px;padding:11px 13px;background:var(--surf2)}
+.see .h{font-size:12px;font-weight:700;display:flex;align-items:center;gap:7px}
+.see .h i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.see .b{font-size:13px;color:var(--ink2);margin-top:3px;font-variant-numeric:tabular-nums}
+.see .b b{color:var(--ink)}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:var(--surf);color:var(--ink2);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;cursor:pointer}
+.chip[aria-checked=true]{border-color:var(--ink);color:var(--ink);font-weight:650}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#111;color:#fff;padding:9px 14px;border-radius:8px;font-size:13px;opacity:0;transition:opacity .2s;z-index:60}
+footer{color:var(--ink3);font-size:12px;text-align:center;padding:10px 20px 30px}
+footer code{font-size:11.5px}
+</style>
+</head>
+<body>
+<div class="topbar"><div class="in">
+  <div class="brand">Risk-score study</div>
+  <nav role="tablist" aria-label="Sections">
+    <button role="tab" data-tab="overview" aria-selected="true">Overview</button>
+    <button role="tab" data-tab="patients" aria-selected="false">What models see</button>
+    <button role="tab" data-tab="sim" aria-selected="false">Simulation</button>
+    <button role="tab" data-tab="transport" aria-selected="false">New-hospital test</button>
+    <button role="tab" data-tab="heat" aria-selected="false">All scenarios</button>
+    <button role="tab" data-tab="real" aria-selected="false">Real data</button>
+    <button role="tab" data-tab="bayes" aria-selected="false">Bayesian model</button>
+    <button role="tab" data-tab="about" aria-selected="false">Rigour &amp; ethics</button>
+  </nav>
+  <button class="iconbtn" id="share" title="Copy a link to exactly this view">🔗 Share view</button>
+  <button class="iconbtn" id="theme" title="Toggle light / dark">☾ Dark</button>
+</div></div>
+
+<main>
+<!-- ================= OVERVIEW ================= -->
+<section id="overview" class="active">
+  <div class="hero">
+    <div class="eyebrow">Pre-registered simulation study · real-data check on 40,336 ICU stays</div>
+    <h1>When is an updating risk score worth it, and when does it quietly break?</h1>
+    <p>Sicker patients get measured more often. This study asks whether risk models should update as measurements arrive, whether they should use <em>how often</em> a patient was measured, and what happens when they move to a hospital with different testing habits. Seven methods, 8 simulated scenarios × 100 repetitions, then two real hospitals.</p>
+    <div class="pills"><span class="pill">🔒 Protocol hash-locked before results</span><span class="pill">🧪 23 automated leakage &amp; correctness tests</span><span class="pill">🏥 Each real hospital tested once, untouched</span><span class="pill">📝 Every deviation logged</span></div>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="stories" id="stories"></div>
+  <div class="card">
+    <h2>Scorecard: what held up, and what didn't</h2>
+    <p class="sub">Each simulation finding judged against the pre-registered measures, then checked on real ICU data. "Not supported" results are reported with the same prominence as the rest.</p>
+    <div id="findings"></div>
+  </div>
+</section>
+
+<!-- ================= PATIENTS ================= -->
+<section id="patients">
+  <div class="card">
+    <div class="cardhead"><div><h2>What does a model actually see?</h2>
+    <p class="sub">Simulated patients from the study's own simulator. Drag the prediction time and watch what each method is allowed to use. Switch the visit policy: the <b>same biology</b> under the informative policy produces more measurements exactly when the patient is sicker. That extra information is what the "full" models exploit.</p></div>
+    <div class="tools"><button class="iconbtn" data-dl="svg" data-target="p-chart">⤓ SVG</button></div></div>
+    <div class="controls">
+      <div class="ctl"><span>Visit policy</span><div class="seg" id="p-reg"></div></div>
+      <div class="ctl"><span>Patient</span><div class="chips" id="p-pick"></div></div>
+      <div class="ctl"><span>Prediction time: <b id="p-sval"></b></span><input type="range" id="p-s" min="0.5" max="5" step="0.05" value="2"></div>
+      <div class="ctl"><span>Truth</span><div class="seg" id="p-rev"></div></div>
+    </div>
+    <div class="grid21">
+      <div class="chart" id="p-chart"></div>
+      <div class="sees" id="p-sees"></div>
+    </div>
+    <div class="legend" id="p-legend"></div>
+  </div>
+</section>
+
+<!-- ================= SIM ================= -->
+<section id="sim">
+  <div class="card">
+    <div class="cardhead"><div><h2>Simulation explorer</h2>
+    <p class="sub">Choose a scenario and a measure. Points are means over repetitions; bars are ±1.96 Monte Carlo SE. Hollow = trained on 500 patients, filled = 2,000.</p></div>
+    <div class="tools"><button class="iconbtn" data-dl="svg" data-target="sim-chart">⤓ SVG</button><button class="iconbtn" data-dl="csv" data-target="sim-chart">⤓ CSV</button></div></div>
+    <div class="controls">
+      <div class="ctl"><span>Trajectories</span><div class="seg" id="s-traj"></div></div>
+      <div class="ctl"><span>Visits</span><div class="seg" id="s-vis"></div></div>
+      <div class="ctl"><span>Tested at</span><div class="seg" id="s-test"></div></div>
+      <div class="ctl"><span>Landmark</span><div class="seg" id="s-lm"></div></div>
+      <div class="ctl"><span>Measure</span><select id="s-metric"></select></div>
+    </div>
+    <div class="chart" id="sim-chart"></div>
+    <div class="legend" id="sim-legend"></div>
+    <details><summary>Show as table</summary><div class="tablewrap" id="sim-table"></div></details>
+  </div>
+</section>
+
+<!-- ================= TRANSPORT ================= -->
+<section id="transport">
+  <div class="card">
+    <div class="cardhead"><div><h2>What happens at a hospital with a different measurement policy?</h2>
+    <p class="sub">Calibration slope at the training hospital (hollow) and at a hospital with the other visit policy (filled). Ideal = 1; below 1 = over-confident; above 1 = too timid. The Bayesian joint model is shown on its own smaller repetition subset.</p></div>
+    <div class="tools"><button class="iconbtn" data-dl="svg" data-target="t-chart">⤓ SVG</button><button class="iconbtn" data-dl="csv" data-target="t-chart">⤓ CSV</button></div></div>
+    <div class="controls">
+      <div class="ctl"><span>Trajectories</span><div class="seg" id="t-traj"></div></div>
+      <div class="ctl"><span>Trained under</span><div class="seg" id="t-vis"></div></div>
+      <div class="ctl"><span>Training n</span><div class="seg" id="t-n"></div></div>
+      <div class="ctl"><span>Landmark</span><div class="seg" id="t-lm"></div></div>
+    </div>
+    <div class="chart" id="t-chart"></div>
+    <div class="legend" id="t-legend"></div>
+  </div>
+</section>
+
+<!-- ================= HEATMAP ================= -->
+<section id="heat">
+  <div class="card">
+    <div class="cardhead"><div><h2>Every scenario, landmark and test set</h2>
+    <p class="sub">Paired gain over the static (baseline-only) score. Blue = better than static, red = worse, grey ≈ no difference. Hover any cell for its value and Monte Carlo SE.</p></div>
+    <div class="tools"><button class="iconbtn" data-dl="svg" data-target="h-chart">⤓ SVG</button><button class="iconbtn" data-dl="csv" data-target="h-chart">⤓ CSV</button></div></div>
+    <div class="controls">
+      <div class="ctl"><span>Measure</span><div class="seg" id="h-metric"></div></div>
+      <div class="ctl"><span>Training n</span><div class="seg" id="h-n"></div></div>
+    </div>
+    <div class="chart" id="h-chart"></div>
+  </div>
+</section>
+
+<!-- ================= REAL ================= -->
+<section id="real">
+  <div class="kpis" id="real-kpis"></div>
+  <div class="card">
+    <div class="cardhead"><div><h2>Real data: PhysioNet/CinC 2019 sepsis</h2>
+    <p class="sub">Predicting a sepsis label in the next 12 ICU hours. Hollow = cross-validated at the development hospital; filled = the single locked evaluation at the other hospital, with 95% patient-bootstrap interval.</p></div>
+    <div class="tools"><button class="iconbtn" data-dl="csv" data-target="r-chart">⤓ CSV</button></div></div>
+    <div class="controls">
+      <div class="ctl"><span>Direction</span><div class="seg" id="r-dir"></div></div>
+      <div class="ctl"><span>Measure</span><div class="seg" id="r-metric"></div></div>
+    </div>
+    <div class="chart" id="r-chart"></div>
+    <div class="legend" id="r-legend"></div>
+    <details><summary>Performance by sex (external test)</summary><div class="tablewrap" id="r-sex"></div></details>
+    <details><summary>Cohorts at each landmark</summary><div class="tablewrap" id="r-cohort"></div></details>
+  </div>
+  <div class="grid2">
+    <div class="card">
+      <div class="cardhead"><div><h3>Calibration at the unseen hospital <span class="tag exp">Exploratory</span></h3>
+      <p class="sub">Predicted vs observed risk in 10 risk-ordered groups (Wilson 95% CI). Points on the diagonal = well calibrated; below it = risk over-estimated. Not pre-registered: computed afterwards from the saved locked predictions.</p></div>
+      <div class="tools"><button class="iconbtn" data-dl="svg" data-target="c-chart">⤓ SVG</button></div></div>
+      <div class="controls">
+        <div class="ctl"><span>ICU hour</span><div class="seg" id="c-lm"></div></div>
+        <div class="ctl"><span>Model</span><div class="seg" id="c-m"></div></div>
+      </div>
+      <div class="chart" id="c-chart"></div>
+    </div>
+    <div class="card">
+      <div class="cardhead"><div><h3>Decision curves at the unseen hospital <span class="tag exp">Exploratory</span></h3>
+      <p class="sub">Net benefit across alert thresholds suited to a 1–2% event rate (the pre-registered 15% threshold flags almost no one). Above "alert everyone" and above zero = clinically useful at that threshold.</p></div>
+      <div class="tools"><button class="iconbtn" data-dl="svg" data-target="d-chart">⤓ SVG</button></div></div>
+      <div class="controls"><div class="ctl"><span>ICU hour</span><div class="seg" id="d-lm"></div></div></div>
+      <div class="chart" id="d-chart"></div>
+      <div class="legend" id="d-legend"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= BAYES ================= -->
+<section id="bayes">
+  <div class="card">
+    <div class="cardhead"><div><h2>Does the Bayesian joint model earn its complexity?</h2>
+    <p class="sub">Joint model minus landmark Cox (bio), paired on identical repetitions, 2-year landmark. Hollow = same hospital, filled = new hospital.</p></div>
+    <div class="tools"><button class="iconbtn" data-dl="svg" data-target="b-chart">⤓ SVG</button></div></div>
+    <div class="controls"><div class="ctl"><span>Measure</span><div class="seg" id="b-metric"></div></div></div>
+    <div class="chart" id="b-chart"></div>
+  </div>
+  <div class="grid2">
+    <div class="card"><h3>Sampler convergence, every fit</h3><p class="sub">Pre-registered rule: flag if max R-hat &gt; 1.05 (dashed). One dot per NumPyro fit; hover for details.</p><div class="chart" id="b-rhat"></div></div>
+    <div class="card"><h3>Stan vs NumPyro on identical data</h3><p class="sub">Same model, same seeds, two independent samplers. Agreement where both converge; joint failure where they don't.</p><div class="tablewrap" id="b-svn"></div></div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section id="about"><div class="card prose" id="about-body"></div></section>
+</main>
+<div id="tip" role="tooltip"></div><div class="toast" id="toast"></div>
+<footer>Every number on this page is read from the repository's result files by <code>scripts/build_dashboard.py</code> · protocol lock <code id="lock"></code> · code MIT · PhysioNet data CC BY 4.0 · <a href="https://github.com/RidhimaGupta4/when-to-update-risk-scores">source on GitHub</a></footer>
+
+<script>
+const DATA = __DATA__;
+/* ---------- theme-aware colours ---------- */
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const MCOL={static_cox:"--grey",lm_cox_bio:"--blue",lm_cox_full:"--blue",gbm_bio:"--orange",gbm_full:"--orange",joint_bayes:"--aqua",oracle:"--oracle",
+ static_logistic:"--grey",lm_logistic_bio:"--blue",lm_logistic_full:"--blue"};
+const col=m=>css(MCOL[m]||"--ink");
+const L={static_cox:"Static Cox (baseline only)",lm_cox_bio:"Landmark Cox · bio",lm_cox_full:"Landmark Cox · full",gbm_bio:"Boosting · bio",gbm_full:"Boosting · full",
+ joint_bayes:"Bayesian joint model",oracle:"Oracle (true state; ceiling)",static_logistic:"Admission score (hour 6)",lm_logistic_bio:"Landmark logistic · bio",lm_logistic_full:"Landmark logistic · full"};
+const SIM_M=["static_cox","lm_cox_bio","lm_cox_full","gbm_bio","gbm_full","joint_bayes","oracle"];
+const REAL_M=["static_logistic","lm_logistic_bio","lm_logistic_full","gbm_bio","gbm_full"];
+const METRICS={d_auc:{label:"AUC gain vs static (paired)",ref:0,fmt:3,paired:"auc"},auc:{label:"AUC (discrimination)",ref:null,fmt:3},
+ cal_slope:{label:"Calibration slope (ideal 1)",ref:1,fmt:2},cal_intercept_min:{label:"Minority-group calibration-in-the-large (ideal 0)",ref:0,fmt:2},
+ d_nb_15:{label:"Net-benefit gain at 15% vs static (per 1,000)",ref:0,fmt:1,paired:"nb_15",scale:1000},brier:{label:"Brier score (lower is better)",ref:null,fmt:4}};
+const f=(v,d)=>v==null||isNaN(v)?"—":(+v).toFixed(d);
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- state + deep links ---------- */
+const S={tab:"overview","s-traj":"nonlinear","s-vis":"informative","s-test":"internal","s-lm":"2","s-metric":"d_auc",
+ "t-traj":"nonlinear","t-vis":"regular","t-n":"2000","t-lm":"2","h-metric":"auc","h-n":"2000","r-dir":"AtoB","r-metric":"auc",
+ "c-lm":"24","c-m":"gbm_full","d-lm":"24","b-metric":"auc","p-reg":"informative","p-pick":"0","p-s":"2","p-rev":"hide"};
+function readHash(){const h=new URLSearchParams(location.hash.slice(1));h.forEach((v,k)=>{if(k in S)S[k]=v});}
+function writeHash(){history.replaceState(null,"","#"+new URLSearchParams(S).toString());}
+readHash();
+
+/* ---------- tooltip / toast ---------- */
+const tip=document.getElementById("tip");
+function showTip(e,h){tip.innerHTML=h;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-345)+"px";tip.style.top=(e.clientY+14)+"px";}
+function hideTip(){tip.style.opacity=0;}
+function toast(m){const t=document.getElementById("toast");t.textContent=m;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,1600);}
+
+/* ---------- svg helpers ---------- */
+const NS="http://www.w3.org/2000/svg";
+function el(tag,a,p){const n=document.createElementNS(NS,tag);for(const k in a)n.setAttribute(k,a[k]);if(p)p.appendChild(n);return n;}
+function txt(p,x,y,s,a){const t=el("text",Object.assign({x,y,"font-size":12.5,fill:css("--ink")},a||{}),p);t.textContent=s;return t;}
+function nice(lo,hi,n){const sp=hi-lo||1,s0=sp/n,mg=Math.pow(10,Math.floor(Math.log10(s0))),e=s0/mg,st=(e>=7.5?10:e>=3.5?5:e>=1.5?2:1)*mg;
+ const a=Math.floor(lo/st)*st,b=Math.ceil(hi/st)*st,t=[];for(let v=a;v<=b+st/2;v+=st)t.push(+v.toFixed(10));return t;}
+function hover(node,html){node.addEventListener("mousemove",e=>showTip(e,html));node.addEventListener("mouseleave",hideTip);
+ node.setAttribute("tabindex",0);node.addEventListener("focus",()=>{const b=node.getBoundingClientRect();showTip({clientX:b.right,clientY:b.top},html)});node.addEventListener("blur",hideTip);}
+const CSV={};
+
+/* horizontal dot plot: rows=[{label,key,points:[{x,lo,hi,from,filled,tip}]}] */
+function dotPlot(host,rows,o){
+ host.innerHTML="";const W=Math.max(640,host.clientWidth||900),left=o.left||232,right=26,top=8,rowH=o.rowH||40,H=top+rows.length*rowH+56;
+ const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":o.aria||"chart"},host);
+ let xs=[];rows.forEach(r=>r.points.forEach(p=>[p.x,p.lo,p.hi,p.from].forEach(v=>{if(v!=null&&isFinite(v))xs.push(v)})));
+ if(o.ref!=null)xs.push(o.ref);if(o.clip)xs=xs.map(v=>Math.max(o.clip[0],Math.min(o.clip[1],v)));
+ let lo=Math.min(...xs),hi=Math.max(...xs);const pad=(hi-lo)*.06||.01;const tk=nice(lo-pad,hi+pad,6);lo=tk[0];hi=tk[tk.length-1];
+ const X=v=>left+(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*(W-left-right);
+ tk.forEach(t=>{el("line",{x1:X(t),x2:X(t),y1:top,y2:H-46,stroke:css("--grid")},svg);txt(svg,X(t),H-28,(+t).toFixed(o.tickFmt??2),{"text-anchor":"middle",fill:css("--ink2"),"font-size":11.5});});
+ if(o.ref!=null)el("line",{x1:X(o.ref),x2:X(o.ref),y1:top,y2:H-46,stroke:css("--ink2"),"stroke-dasharray":"4 4"},svg);
+ rows.forEach((r,i)=>{const yc=top+i*rowH+rowH/2,c=r.color||col(r.key);if(i%2==0)el("rect",{x:0,y:yc-rowH/2,width:W,height:rowH,fill:css("--surf2"),"fill-opacity":.45},svg).parentNode.insertBefore(svg.lastChild,svg.firstChild);
+  txt(svg,left-12,yc+4,r.label,{"text-anchor":"end"});const n=r.points.length;
+  r.points.forEach((p,j)=>{if(p.x==null||!isFinite(p.x))return;const y=yc+(n>1&&!o.inline?(j-(n-1)/2)*12:0);const g=el("g",{class:"mk",style:`animation-delay:${reduce?0:i*35}ms`},svg);
+   if(p.from!=null&&isFinite(p.from))el("line",{x1:X(p.from),x2:X(p.x),y1:y,y2:y,stroke:c,"stroke-width":2.5,"stroke-opacity":.5},g);
+   if(p.lo!=null&&isFinite(p.lo))el("line",{x1:X(p.lo),x2:X(p.hi),y1:y,y2:y,stroke:c,"stroke-width":2,"stroke-linecap":"round"},g);
+   el("circle",{cx:X(p.x),cy:y,r:6.2,fill:p.filled?c:css("--surf"),stroke:c,"stroke-width":2},g);
+   hover(el("circle",{cx:X(p.x),cy:y,r:13,fill:"transparent"},g),p.tip);});});
+ if(o.xlabel)txt(svg,left+(W-left-right)/2,H-6,o.xlabel,{"text-anchor":"middle",fill:css("--ink2"),"font-size":12});
+}
+function table(host,cols,rows){let h="<table><thead><tr>"+cols.map(c=>`<th>${c[0]}</th>`).join("")+"</tr></thead><tbody>";rows.forEach(r=>{h+="<tr>"+cols.map(c=>`<td>${c[1](r)}</td>`).join("")+"</tr>"});host.innerHTML=h+"</tbody></table>";}
+function setCSV(id,cols,rows){CSV[id]=[cols.map(c=>c[0]).join(",")].concat(rows.map(r=>cols.map(c=>{const v=c[1](r);return typeof v=="string"&&v.includes(",")?`"${v}"`:v}).join(","))).join("\n");}
+
+/* ---------- segmented controls ---------- */
+function seg(id,opts,onChange){const host=document.getElementById(id);host.setAttribute("role","radiogroup");host.innerHTML="";
+ opts.forEach(([v,l])=>{const b=document.createElement("button");b.textContent=l;b.setAttribute("role","radio");b.setAttribute("aria-checked",String(S[id]==v));
+  b.onclick=()=>{S[id]=v;host.querySelectorAll("button").forEach(x=>x.setAttribute("aria-checked",String(x===b)));writeHash();onChange();};host.appendChild(b);});}
+const LM=[["1","1y"],["2","2y"],["3","3y"]],TR=[["linear","Linear"],["nonlinear","Non-linear"]],NN=[["500","500"],["2000","2000"]];
+
+/* ================= OVERVIEW ================= */
+function countUp(node,text){if(reduce){node.textContent=text;return;}const nums=[...text.matchAll(/[\d.]+/g)];const t0=performance.now();
+ const step=now=>{const k=Math.min(1,(now-t0)/900),e=1-Math.pow(1-k,3);let i=0;node.textContent=text.replace(/[\d.]+/g,m=>{const d=(m.split(".")[1]||"").length;return (parseFloat(nums[i++][0])*e).toFixed(d)});if(k<1)requestAnimationFrame(step);};requestAnimationFrame(step);}
+function overview(){
+ const P=DATA.paired,Sm=DATA.sim;const g=P.filter(r=>r.method=="lm_cox_bio"&&r.test_set=="internal"&&r.landmark==2&&r.n_train==2000);
+ const ga=g.map(r=>r.auc_mean),nb=g.map(r=>r.nb_15_mean*1000);const tr=Sm.filter(r=>r.method=="lm_cox_full"&&r.test_set=="transport"&&r.landmark==2&&r.visits=="regular").map(r=>r.cal_slope_mean);
+ const K=[[`+${Math.min(...ga).toFixed(3)}–${Math.max(...ga).toFixed(3)}`,"AUC gained by updating the risk score (landmark Cox vs static, 2-year landmark, n = 2000)","--blue","Simulation · paired · "+DATA.meta.core_reps+" reps/scenario"],
+  [`${Math.round(Math.min(...nb))}–${Math.round(Math.max(...nb))}`,"extra true positives per 1,000 patients, net of false alarms, at a 15% alert threshold","--aqua","Simulation · same comparison"],
+  [`${Math.min(...tr).toFixed(2)}–${Math.max(...tr).toFixed(2)}`,"calibration slope of the visit-timing model at a hospital that tests sicker patients more (ideal 1.00)","--orange","Simulation · new-hospital test"],
+  [`${DATA.meta.joint_flagged}/${DATA.meta.joint_fits}`,"Bayesian joint-model fits failing the pre-registered convergence rule, reproduced in Stan","--red","Simulation · NumPyro + Stan"]];
+ const host=document.getElementById("kpis");host.innerHTML=K.map(k=>`<div class="kpi"><div class="bar" style="background:var(${k[2]})"></div><div class="v">${k[0]}</div><div class="l">${k[1]}</div><div class="src">${k[3]}</div></div>`).join("");
+ host.querySelectorAll(".v").forEach((n,i)=>countUp(n,K[i][0]));
+ // stories with mini charts
+ const st=document.getElementById("stories");st.innerHTML="";
+ const S3=[["Question 1","Should the risk score update as measurements arrive?","ok","Supported","Yes. The gain grows with time since baseline, and the frozen admission score was the worst real-data model at ICU hour 48 in all four evaluations.","sim"],
+  ["Question 2","Is it safe to use how often a patient was tested?","mixed","Mixed","Harmless at home, over-confident at a hospital with different testing habits. On real data the internal gain reversed at hours 6–12 but held at 24–48.","transport"],
+  ["Question 3","Does the simple model beat the flexible one?","no","Not on real data","In simulation, yes, everywhere. On real ICU data boosting won 7 of 8 external comparisons per feature set: the simulation's lesson does not transfer.","real"]];
+ S3.forEach((s,i)=>{const d=document.createElement("div");d.className="story";d.tabIndex=0;d.innerHTML=`<div class="q">${s[0]}</div><h3>${s[1]}</h3><span><span class="tag ${s[2]}">${s[3]}</span></span><div class="mini" style="margin-top:12px"></div><p>${s[4]}</p><div class="go">Explore →</div>`;
+  d.onclick=()=>go(s[5]);d.onkeydown=e=>{if(e.key=="Enter")go(s[5])};st.appendChild(d);mini(i,d.querySelector(".mini"));});
+ const F=[["ok","Updating helps","Simulation: every scenario (+0.036 to +0.046 AUC at n = 2000). Real data: at ICU hour 48 the admission score was worst in all four evaluations."],
+  ["mixed","Visit-timing features don't travel","Simulation: ≤ +0.004 AUC at home, calibration slope 0.40–0.82 at a new hospital. Real data: inconclusive (gain reversed at 6–12 h, held at 24–48 h)."],
+  ["no","Simple beats flexible","Simulation: landmark Cox beat boosting everywhere. Real data: boosting won 7 of 8 external comparisons per feature set."],
+  ["sim","Under-measured groups need their own calibration check","Simulation: boosting under-estimated the minority group's risk in every scenario, whatever the sample size. Real data could not test it (no under-measured group by design; no consistent sex gap)."],
+  ["no","The Bayesian joint model earns its complexity","AUC −0.005 to +0.012 vs landmark Cox, no net-benefit gain, worse calibration when misspecified, and sampler failures reproduced in two independent engines."]];
+ const lab={ok:"Supported",mixed:"Mixed",no:"Not supported",sim:"Simulation only"};
+ document.getElementById("findings").innerHTML=F.map(x=>`<div class="finding"><div><span class="tag ${x[0]}">${lab[x[0]]}</span></div><div><b>${x[1]}</b><div class="sub" style="margin:2px 0 0">${x[2]}</div></div></div>`).join("");
+}
+function mini(i,host){const W=320,H=120,svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%"},host);const ink2=css("--ink2"),grid=css("--grid");
+ if(i==0){const rows=DATA.paired.filter(r=>r.method=="lm_cox_bio"&&r.test_set=="internal"&&r.n_train==2000);const X=l=>30+(l-1)*130,Y=v=>H-22-v*100/0.09*0.9;
+  el("line",{x1:20,x2:W-10,y1:Y(0),y2:Y(0),stroke:grid},svg);[1,2,3].forEach(l=>txt(svg,X(l),H-6,l+"y",{"text-anchor":"middle","font-size":11,fill:ink2}));
+  [["linear","regular"],["linear","informative"],["nonlinear","regular"],["nonlinear","informative"]].forEach(([t,v])=>{const pts=[1,2,3].map(l=>rows.find(r=>r.trajectory==t&&r.visits==v&&r.landmark==l));
+   el("polyline",{points:pts.map(r=>`${X(r.landmark)},${Y(r.auc_mean)}`).join(" "),fill:"none",stroke:css("--blue"),"stroke-width":2,"stroke-opacity":.7},svg);pts.forEach(r=>el("circle",{cx:X(r.landmark),cy:Y(r.auc_mean),r:3,fill:css("--blue")},svg));});
+  txt(svg,20,14,"AUC gain vs static, by landmark",{"font-size":11,fill:ink2});}
+ if(i==1){const s=DATA.sim.filter(r=>r.landmark==2&&r.visits=="regular"&&r.trajectory=="nonlinear"&&r.n_train==2000);const X=v=>40+(v-0.5)/(1.1-0.5)*(W-60);
+  [["lm_cox_bio","Without visit features",44],["lm_cox_full","With visit features",88]].forEach(([m,l,y])=>{const a=s.find(r=>r.method==m&&r.test_set=="internal").cal_slope_mean,b=s.find(r=>r.method==m&&r.test_set=="transport").cal_slope_mean;
+   txt(svg,40,y-12,l,{"font-size":11,fill:ink2});el("line",{x1:X(a),x2:X(b),y1:y,y2:y,stroke:css("--blue"),"stroke-width":2.5,"stroke-opacity":.55},svg);
+   el("circle",{cx:X(a),cy:y,r:5,fill:css("--surf"),stroke:css("--blue"),"stroke-width":2},svg);el("circle",{cx:X(b),cy:y,r:5,fill:css("--blue")},svg);txt(svg,X(b),y+18,b.toFixed(2),{"text-anchor":"middle","font-size":11,fill:css("--ink")});});
+  el("line",{x1:X(1),x2:X(1),y1:20,y2:H-6,stroke:ink2,"stroke-dasharray":"3 3"},svg);txt(svg,X(1)+4,20,"ideal",{"font-size":10.5,fill:ink2});}
+ if(i==2){const P=DATA.paired.filter(r=>r.landmark==2&&r.test_set=="internal"&&r.n_train==2000);const sim=m=>P.filter(r=>r.method==m).reduce((a,r)=>a+r.auc_mean,0)/4*100;
+  const ext=[...DATA.real.AtoB.external,...DATA.real.BtoA.external];const mean=m=>ext.filter(r=>r.method==m).reduce((a,r)=>a+r.auc,0)/8;const real=m=>(mean(m)-mean("static_logistic"))*100;
+  const vals=[[sim("lm_cox_bio"),sim("gbm_bio")],[real("lm_logistic_bio"),real("gbm_bio")]];const mx=Math.max(...vals.flat());const Y=v=>H-24-v/mx*(H-52);
+  ["Simulation","Real ICU data"].forEach((l,k)=>{const x0=50+k*140;[0,1].forEach(j=>{const v=vals[k][j];el("rect",{x:x0+j*42,y:Y(v),width:36,height:H-24-Y(v),rx:3,fill:css(j?"--orange":"--blue")},svg);txt(svg,x0+j*42+18,Y(v)-4,v.toFixed(1),{"text-anchor":"middle","font-size":10.5,fill:css("--ink")});});txt(svg,x0+39,H-6,l,{"text-anchor":"middle","font-size":11,fill:ink2});});
+  txt(svg,8,14,"AUC gain ×100 ·",{"font-size":11,fill:ink2});txt(svg,98,14,"■ simple",{"font-size":11,fill:css("--blue")});txt(svg,152,14,"■ boosting",{"font-size":11,fill:css("--orange")});}
+}
+
+/* ================= PATIENTS ================= */
+function slopeRule(t,y){let k=Math.min(4,t.length);while(k<t.length&&(t[t.length-1]-t[t.length-k])<0.25)k++;const tt=t.slice(-k),yy=y.slice(-k);
+ if(k<2||tt[tt.length-1]-tt[0]<0.25)return 0;const mt=tt.reduce((a,b)=>a+b)/k,my=yy.reduce((a,b)=>a+b)/k;let n=0,d=0;tt.forEach((x,i)=>{n+=(x-mt)*(yy[i]-my);d+=(x-mt)**2});return n/d;}
+function patients(){
+ seg("p-reg",[["regular","Regular visits"],["informative","Informative visits"]],patientDraw);seg("p-rev",[["hide","Hidden"],["show","Reveal"]],patientDraw);
+ const pk=document.getElementById("p-pick");pk.innerHTML="";DATA.patients.regular.forEach((p,i)=>{const b=document.createElement("button");b.className="chip";b.setAttribute("role","radio");
+  b.textContent=`Patient ${i+1}${p.G?" · minority":""}`;b.setAttribute("aria-checked",String(S["p-pick"]==i));b.onclick=()=>{S["p-pick"]=String(i);pk.querySelectorAll(".chip").forEach(x=>x.setAttribute("aria-checked",String(x===b)));writeHash();patientDraw();};pk.appendChild(b);});
+ const r=document.getElementById("p-s");r.value=S["p-s"];r.oninput=()=>{S["p-s"]=r.value;writeHash();patientDraw();};}
+function patientDraw(){
+ const P=DATA.patients[S["p-reg"]][+S["p-pick"]],s=+S["p-s"],rev=S["p-rev"]=="show";document.getElementById("p-sval").textContent=s.toFixed(2)+" years";
+ const host=document.getElementById("p-chart");host.innerHTML="";const W=Math.max(560,host.clientWidth||760),H=380,l=46,r=16,t=26,b=40;
+ const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"patient trajectory"},host);
+ const all=[...P.eta,...P.vy];const lo=Math.floor(Math.min(...all)-.3),hi=Math.ceil(Math.max(...all)+.3);const X=x=>l+x/8*(W-l-r),Y=v=>t+(hi-v)/(hi-lo)*(H-t-b);
+ el("rect",{x:X(s),y:t,width:X(Math.min(8,s+2))-X(s),height:H-t-b,fill:css("--orange"),"fill-opacity":.08},svg);
+ txt(svg,(X(s)+X(Math.min(8,s+2)))/2,t-8,"prediction window (next 2 years)",{"text-anchor":"middle","font-size":11,fill:css("--orange")});
+ el("rect",{x:X(Math.max(0,s-1)),y:t,width:X(s)-X(Math.max(0,s-1)),height:H-t-b,fill:css("--blue"),"fill-opacity":.06},svg);
+ nice(lo,hi,5).forEach(v=>{if(v<lo||v>hi)return;el("line",{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:css("--grid")},svg);txt(svg,l-8,Y(v)+4,v,{"text-anchor":"end","font-size":11,fill:css("--ink2")});});
+ for(let x=0;x<=8;x++)txt(svg,X(x),H-b+18,x+"y",{"text-anchor":"middle","font-size":11,fill:css("--ink2")});
+ txt(svg,l+(W-l-r)/2,H-4,"Years since baseline",{"text-anchor":"middle","font-size":12,fill:css("--ink2")});
+ txt(svg,12,t+(H-t-b)/2,"Health state (higher = sicker)",{"text-anchor":"middle","font-size":12,fill:css("--ink2"),transform:`rotate(-90 12 ${t+(H-t-b)/2})`});
+ if(rev){el("polyline",{points:P.grid.map((g,i)=>`${X(g)},${Y(P.eta[i])}`).join(" "),fill:"none",stroke:css("--ink2"),"stroke-width":1.6,"stroke-dasharray":"5 4"},svg);
+  if(P.T!=null&&P.T<=8){let k=P.grid.findIndex(g=>g>=P.T-1e-9);if(k<0)k=P.grid.length-1;const yv=P.eta[k];el("text",{x:X(P.T),y:Y(yv)+6,"text-anchor":"middle","font-size":20,fill:css("--red"),"font-weight":700},svg).textContent="✕";}}
+ P.vt.forEach((tt,i)=>{const past=tt<=s;if(!past&&!rev)return;const c=el("circle",{cx:X(tt),cy:Y(P.vy[i]),r:past?5:4,fill:past?css("--blue"):css("--surf"),stroke:css("--blue"),"stroke-width":past?0:1.5,"fill-opacity":past?1:.6},svg);
+  hover(c,`Measurement at ${tt.toFixed(2)} y<br>value ${P.vy[i].toFixed(2)}${past?"":"<br><i>after the prediction time: no model may use it</i>"}`);});
+ el("line",{x1:X(s),x2:X(s),y1:t,y2:H-b,stroke:css("--ink"),"stroke-width":2},svg);txt(svg,X(s)+5,t+14,"now",{"font-size":12,"font-weight":700});
+ // what models see
+ const pt=[],py=[];P.vt.forEach((tt,i)=>{if(tt<=s){pt.push(tt);py.push(P.vy[i])}});const last=py[py.length-1],sl=slopeRule(pt,py),nv=pt.filter(x=>x>s-1).length,tsl=s-pt[pt.length-1];
+ let k=P.grid.findIndex(g=>g>=s-1e-9);if(k<0)k=P.grid.length-1;const eta=P.eta[k];const alive=P.T==null||P.T>s;const ev=P.T!=null&&P.T>s&&P.T<=s+2;
+ const box=(c,h,b)=>`<div class="see"><div class="h"><i style="background:var(${c})"></i>${h}</div><div class="b">${b}</div></div>`;
+ document.getElementById("p-sees").innerHTML=!alive?`<div class="see"><div class="h">Event already happened</div><div class="b">This patient had the event before ${s.toFixed(2)} y, so is no longer at risk: no prediction is made.</div></div>`:
+  box("--grey","Static Cox (frozen at baseline)",`baseline value <b>${py[0].toFixed(2)}</b>, covariates only. Ignores everything since.`)+
+  box("--blue","Landmark model · bio",`last value <b>${last.toFixed(2)}</b>, recent slope <b>${sl>=0?"+":""}${sl.toFixed(2)}</b>/yr`)+
+  box("--blue","Landmark model · full",`bio + <b>${nv}</b> visit${nv==1?"":"s"} in the past year, <b>${tsl.toFixed(2)}</b> y since last visit${S["p-reg"]=="informative"?" ← this patient's testing rate reflects how sick they are":""}`)+
+  box("--oracle","Oracle (not available in real life)",rev?`true hidden state now <b>${eta.toFixed(2)}</b>`:"<i>hidden: switch Truth to Reveal</i>")+
+  `<div class="see"><div class="h">Outcome in the next 2 years</div><div class="b">${rev?(ev?"<b style='color:var(--red)'>Event occurs</b> at "+P.T.toFixed(2)+" y":"<b>No event</b> in the window"):"<i>hidden: switch Truth to Reveal</i>"}</div></div>`;
+ document.getElementById("p-legend").innerHTML=`<span><svg width="12" height="12"><circle cx="6" cy="6" r="5" fill="${css("--blue")}"/></svg>Measured up to now (usable)</span><span><svg width="12" height="12"><circle cx="6" cy="6" r="4.5" fill="${css("--surf")}" stroke="${css("--blue")}"/></svg>Measured later (off-limits)</span><span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${css("--ink2")}" stroke-dasharray="5 4" stroke-width="1.6"/></svg>True hidden state</span><span>Blue band: past year (visit-count window)</span><span style="color:var(--red)">✕ event</span>`;}
+
+/* ================= SIM ================= */
+function simSetup(){seg("s-traj",TR,simDraw);seg("s-vis",[["regular","Regular"],["informative","Informative"]],simDraw);seg("s-test",[["internal","Same hospital"],["transport","New hospital"]],simDraw);seg("s-lm",LM,simDraw);
+ const m=document.getElementById("s-metric");m.innerHTML="";Object.entries(METRICS).forEach(([k,v])=>{const o=document.createElement("option");o.value=k;o.textContent=v.label;m.appendChild(o)});m.value=S["s-metric"];m.onchange=()=>{S["s-metric"]=m.value;writeHash();simDraw();};}
+function simDraw(){const M=METRICS[S["s-metric"]],src=M.paired?DATA.paired:DATA.sim,key=M.paired||S["s-metric"],sc=M.scale||1;const meth=M.paired?SIM_M.filter(x=>x!="static_cox"):SIM_M;
+ const find=(m,n)=>src.find(r=>r.trajectory==S["s-traj"]&&r.visits==S["s-vis"]&&r.test_set==S["s-test"]&&r.landmark==+S["s-lm"]&&r.n_train==n&&r.method==m);const tab=[];
+ const rows=meth.map(m=>({label:L[m],key:m,points:[500,2000].map(n=>{const r=find(m,n);if(!r)return{x:null};tab.push(r);const x=r[key+"_mean"]*sc,e=1.96*r[key+"_mcse"]*sc;
+  return{x,lo:x-e,hi:x+e,filled:n==2000,tip:`<b>${L[m]}</b><br>n = ${n} · ${r.n_reps} repetitions<br>${M.label}: <b>${f(x,M.fmt)}</b><br>Monte Carlo SE ${f(r[key+"_mcse"]*sc,M.fmt+1)}`};})}));
+ dotPlot(document.getElementById("sim-chart"),rows,{ref:M.ref,xlabel:M.label,tickFmt:M.fmt>2?2:M.fmt});
+ const cols=[["method",r=>L[r.method]],["n_train",r=>r.n_train],["reps",r=>r.n_reps],[key,r=>f(r[key+"_mean"]*sc,M.fmt+1)],["mcse",r=>f(r[key+"_mcse"]*sc,M.fmt+2)]];table(document.getElementById("sim-table"),cols,tab);setCSV("sim-chart",cols,tab);
+ document.getElementById("sim-legend").innerHTML=`<span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${css("--surf")}" stroke="${css("--ink")}" stroke-width="2"/></svg>Trained on 500</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${css("--ink")}"/></svg>Trained on 2,000</span><span>Bars: ±1.96 Monte Carlo SE</span>${M.ref!=null?`<span>Dashed: reference ${M.ref}</span>`:""}<span>Bayesian model: 20 / 5 repetitions</span>`;}
+
+/* ================= TRANSPORT ================= */
+function trSetup(){seg("t-traj",TR,trDraw);seg("t-vis",[["regular","Regular → tested informative"],["informative","Informative → tested regular"]],trDraw);seg("t-n",NN,trDraw);seg("t-lm",LM,trDraw);}
+function trDraw(){const q=(m,ts)=>DATA.sim.find(r=>r.trajectory==S["t-traj"]&&r.visits==S["t-vis"]&&r.n_train==+S["t-n"]&&r.landmark==+S["t-lm"]&&r.method==m&&r.test_set==ts);const tab=[];
+ const rows=SIM_M.map(m=>{const a=q(m,"internal"),b=q(m,"transport");if(!a||!b)return{label:L[m],key:m,points:[]};tab.push({m,a,b});
+  return{label:L[m],key:m,points:[{x:a.cal_slope_mean,filled:false,tip:`<b>${L[m]}</b><br>Same hospital: slope <b>${f(a.cal_slope_mean,2)}</b> (MCSE ${f(a.cal_slope_mcse,3)})<br>AUC ${f(a.auc_mean,3)} · ${a.n_reps} reps`},
+   {x:b.cal_slope_mean,from:a.cal_slope_mean,filled:true,tip:`<b>${L[m]}</b><br>New hospital: slope <b>${f(b.cal_slope_mean,2)}</b> (MCSE ${f(b.cal_slope_mcse,3)})<br>AUC ${f(b.auc_mean,3)} · change ${(b.cal_slope_mean-a.cal_slope_mean>=0?"+":"")+f(b.cal_slope_mean-a.cal_slope_mean,2)}`}]};});
+ dotPlot(document.getElementById("t-chart"),rows,{ref:1,xlabel:"Calibration slope (1 = ideal)",tickFmt:2,inline:true,rowH:40});
+ setCSV("t-chart",[["method",r=>L[r.m]],["slope_same",r=>f(r.a.cal_slope_mean,4)],["slope_new",r=>f(r.b.cal_slope_mean,4)],["auc_same",r=>f(r.a.auc_mean,4)],["auc_new",r=>f(r.b.auc_mean,4)]],tab);
+ document.getElementById("t-legend").innerHTML=`<span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${css("--surf")}" stroke="${css("--ink")}" stroke-width="2"/></svg>Same hospital</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${css("--ink")}"/></svg>New hospital</span><span>Dashed: ideal slope 1</span>`;}
+
+/* ================= HEATMAP ================= */
+function heatSetup(){seg("h-metric",[["auc","AUC gain ×100"],["nb_15","Net-benefit gain /1,000"]],heatDraw);seg("h-n",NN,heatDraw);}
+function heatDraw(){const mk=S["h-metric"],n=+S["h-n"],sc=mk=="auc"?100:1000,host=document.getElementById("h-chart");host.innerHTML="";
+ const meth=SIM_M.filter(m=>m!="static_cox");const scen=[["linear","regular"],["linear","informative"],["nonlinear","regular"],["nonlinear","informative"]];const cols=[];["internal","transport"].forEach(ts=>scen.forEach(([t,v])=>[1,2,3].forEach(lm=>cols.push({ts,t,v,lm}))));
+ const cell=36,left=236,top=78,W=left+cols.length*cell+20,H=top+meth.length*cell+10;const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"heatmap"},host);
+ const get=(m,c)=>DATA.paired.find(r=>r.method==m&&r.n_train==n&&r.test_set==c.ts&&r.trajectory==c.t&&r.visits==c.v&&r.landmark==c.lm);const vals=[],tab=[];
+ meth.forEach(m=>cols.forEach(c=>{const r=get(m,c);if(r){vals.push(Math.abs(r[mk+"_mean"]*sc));tab.push(Object.assign({},r))}}));const lim=Math.max(...vals)||1;
+ const dark=document.documentElement.dataset.theme=="dark";const base=dark?[56,56,56]:[239,239,239];const hexrgb=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));
+ const colr=x=>{const k=Math.max(-1,Math.min(1,x/lim)),tgt=hexrgb(css(k>=0?"--blue":"--red")),a=Math.abs(k);return `rgb(${base.map((c,i)=>Math.round(c+(tgt[i]-c)*a)).join(",")})`;};
+ txt(svg,left+6*cell,14,"SAME HOSPITAL",{"text-anchor":"middle","font-weight":700,"font-size":12});txt(svg,left+18*cell,14,"NEW HOSPITAL (trained policy → other)",{"text-anchor":"middle","font-weight":700,"font-size":12});
+ scen.forEach(([t,v],k)=>[0,1].forEach(h=>txt(svg,left+(h*12+k*3)*cell+1.5*cell,40,`${t=="linear"?"Lin.":"Non-lin."} · ${v=="regular"?"regular":"inform."}`,{"text-anchor":"middle","font-size":11,fill:css("--ink2")})));
+ cols.forEach((c,j)=>txt(svg,left+j*cell+cell/2,64,c.lm+"y",{"text-anchor":"middle","font-size":11,fill:css("--ink2")}));
+ meth.forEach((m,i)=>{txt(svg,left-10,top+i*cell+cell/2+4,L[m],{"text-anchor":"end"});cols.forEach((c,j)=>{const r=get(m,c);if(!r)return;const v=r[mk+"_mean"]*sc,se=r[mk+"_mcse"]*sc;
+  const g=el("g",{class:"mk",style:`animation-delay:${reduce?0:j*12}ms`},svg);const rc=el("rect",{x:left+j*cell+1.5,y:top+i*cell+1.5,width:cell-3,height:cell-3,rx:4,fill:colr(v)},g);
+  txt(g,left+j*cell+cell/2,top+i*cell+cell/2+4,(v>=0?"+":"")+v.toFixed(1),{"text-anchor":"middle","font-size":10.5,fill:Math.abs(v)>.6*lim?"#fff":css("--ink"),"pointer-events":"none"});
+  hover(rc,`<b>${L[m]}</b><br>${c.ts=="internal"?"Same hospital":"New hospital"} · ${c.t} · ${c.v} visits · ${c.lm}y · n ${n}<br>${mk=="auc"?"AUC gain ×100":"Net-benefit gain per 1,000"}: <b>${v.toFixed(2)}</b> (MCSE ${se.toFixed(2)})<br>${r.n_reps} paired repetitions`);});});
+ el("line",{x1:left+12*cell,x2:left+12*cell,y1:22,y2:H-4,stroke:css("--ink"),"stroke-width":1.5},svg);
+ setCSV("h-chart",[["method",r=>r.method],["test_set",r=>r.test_set],["trajectory",r=>r.trajectory],["visits",r=>r.visits],["landmark",r=>r.landmark],[mk+"_gain",r=>f(r[mk+"_mean"]*sc,3)],["mcse",r=>f(r[mk+"_mcse"]*sc,3)]],tab);}
+
+/* ================= REAL ================= */
+function realSetup(){seg("r-dir",[["AtoB","A → B (primary)"],["BtoA","B → A (secondary)"]],()=>{realDraw();calDraw();dcaDraw();});seg("r-metric",[["auc","AUC"],["cal_slope","Calibration slope"],["cal_intercept","Calibration-in-the-large"]],realDraw);
+ const H4=[["6","6h"],["12","12h"],["24","24h"],["48","48h"]];seg("c-lm",H4,calDraw);seg("d-lm",H4,dcaDraw);seg("c-m",REAL_M.map(m=>[m,{static_logistic:"Admission",lm_logistic_bio:"Logistic bio",lm_logistic_full:"Logistic full",gbm_bio:"Boost bio",gbm_full:"Boost full"}[m]]),calDraw);
+ const co=DATA.cohort;table(document.getElementById("r-cohort"),[["Hospital",r=>r.set],["ICU hour",r=>r.landmark],["At risk",r=>r.n_at_risk.toLocaleString()],["Sepsis in next 12 h",r=>r.events],["Rate",r=>(r.risk*100).toFixed(2)+"%"]],co);
+ const A=DATA.real.AtoB.external,B=DATA.real.BtoA.external,best=(x,lm)=>Math.max(...x.filter(r=>r.landmark==lm).map(r=>r.auc));const ev=co.map(r=>r.events);
+ const K=[["40,336","ICU stays from two US hospital systems; each served once as an untouched external test","--aqua","PhysioNet/CinC 2019 · CC BY 4.0"],[`${Math.min(...ev)}–${Math.max(...ev)}`,"sepsis cases per landmark: few events, so differences between methods are imprecise","--orange","Cohort table below"],
+  [`${best(A,24).toFixed(2)} / ${best(B,24).toFixed(2)}`,"best external AUC at ICU hour 24 (A→B / B→A): real ICU prediction is hard","--blue","Locked external evaluations"]];
+ const h=document.getElementById("real-kpis");h.innerHTML=K.map(k=>`<div class="kpi"><div class="bar" style="background:var(${k[2]})"></div><div class="v">${k[0]}</div><div class="l">${k[1]}</div><div class="src">${k[3]}</div></div>`).join("");}
+function dirs(){return S["r-dir"]=="AtoB"?["A","B"]:["B","A"];}
+function realDraw(){const R=DATA.real[S["r-dir"]],mk=S["r-metric"],host=document.getElementById("r-chart");host.innerHTML="";const [dev,ext]=dirs();
+ const lab={auc:"AUC",cal_slope:"Calibration slope (1 = ideal; axis clipped 0–2)",cal_intercept:"Calibration-in-the-large (0 = ideal)"}[mk];const wrap=document.createElement("div");wrap.className="grid2";host.appendChild(wrap);const tab=[];
+ [6,12,24,48].forEach(lm=>{const box=document.createElement("div");box.innerHTML=`<h3 style="margin:4px 0 0">ICU hour ${lm}</h3>`;const c=document.createElement("div");box.appendChild(c);wrap.appendChild(box);
+  const rows=REAL_M.map(m=>{const a=R.internal.find(r=>r.landmark==lm&&r.method==m),b=R.external.find(r=>r.landmark==lm&&r.method==m);const pts=[];if(a&&b)tab.push({lm,m,a,b});
+   if(a)pts.push({x:a[mk],filled:false,tip:`<b>${L[m]}</b><br>Hospital ${dev}, cross-validated<br>${lab}: <b>${f(a[mk],3)}</b>`});
+   if(b){const ci=b[mk+"_lo"]!=null;pts.push({x:b[mk],from:a?a[mk]:null,lo:ci?b[mk+"_lo"]:null,hi:ci?b[mk+"_hi"]:null,filled:true,tip:`<b>${L[m]}</b><br>Hospital ${ext}, locked test<br>${lab}: <b>${f(b[mk],3)}</b>${ci?`<br>95% CI ${f(b[mk+"_lo"],3)} to ${f(b[mk+"_hi"],3)}`:""}<br>${b.n.toLocaleString()} patients · ${(b.prevalence*100).toFixed(2)}% events`});}
+   return{label:L[m],key:m,points:pts};});
+  dotPlot(c,rows,{ref:mk=="auc"?.5:mk=="cal_slope"?1:0,clip:mk=="cal_slope"?[0,2]:null,xlabel:lab,tickFmt:2,rowH:34,inline:true,left:178});});
+ setCSV("r-chart",[["landmark",r=>r.lm],["method",r=>r.m],[mk+"_internal",r=>f(r.a[mk],4)],[mk+"_external",r=>f(r.b[mk],4)],["lo",r=>f(r.b[mk+"_lo"],4)],["hi",r=>f(r.b[mk+"_hi"],4)]],tab);
+ document.getElementById("r-legend").innerHTML=`<span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${css("--surf")}" stroke="${css("--ink")}" stroke-width="2"/></svg>Hospital ${dev} (cross-validated)</span><span><svg width="14" height="14"><circle cx="7" cy="7" r="5" fill="${css("--ink")}"/></svg>Hospital ${ext} (locked, evaluated once)</span><span>Bars: 95% patient-bootstrap CI</span><span>Dashed: ${mk=="auc"?"0.5 = coin toss":"ideal"}</span>`;
+ table(document.getElementById("r-sex"),[["ICU hour",r=>r.landmark],["Method",r=>L[r.method]],["AUC female",r=>f(r.auc_female,3)],["AUC male",r=>f(r.auc_male,3)],["O/E female",r=>f(r.oe_female,2)],["O/E male",r=>f(r.oe_male,2)]],R.external);}
+function calDraw(){const host=document.getElementById("c-chart");host.innerHTML="";const d=DATA.curves.calib.filter(r=>r.dir==S["r-dir"]&&r.landmark==+S["c-lm"]&&r.method==S["c-m"]);if(!d.length)return;
+ const W=Math.max(420,host.clientWidth||520),H=360,l=54,r=16,t=12,b=46;const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"calibration curve"},host);
+ const mx=Math.max(...d.map(x=>Math.max(x.pred,x.hi)))*1.08;const tk=nice(0,mx,5);const top_=tk[tk.length-1];const X=v=>l+v/top_*(W-l-r),Y=v=>t+(1-v/top_)*(H-t-b);
+ tk.forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:t,y2:H-b,stroke:css("--grid")},svg);el("line",{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:css("--grid")},svg);txt(svg,X(v),H-b+16,(v*100).toFixed(1)+"%",{"text-anchor":"middle","font-size":11,fill:css("--ink2")});txt(svg,l-6,Y(v)+4,(v*100).toFixed(1)+"%",{"text-anchor":"end","font-size":11,fill:css("--ink2")});});
+ el("line",{x1:X(0),y1:Y(0),x2:X(top_),y2:Y(top_),stroke:css("--ink2"),"stroke-dasharray":"4 4"},svg);const c=col(S["c-m"]);
+ el("polyline",{points:d.map(x=>`${X(x.pred)},${Y(x.obs)}`).join(" "),fill:"none",stroke:c,"stroke-width":2,"stroke-opacity":.7},svg);
+ d.forEach(x=>{const g=el("g",{class:"mk"},svg);el("line",{x1:X(x.pred),x2:X(x.pred),y1:Y(x.lo),y2:Y(x.hi),stroke:c,"stroke-width":1.8},g);hover(el("circle",{cx:X(x.pred),cy:Y(x.obs),r:5.5,fill:c,stroke:css("--surf"),"stroke-width":1.5},g),
+  `<b>Risk group ${x.bin} of 10</b><br>mean predicted ${(x.pred*100).toFixed(2)}%<br>observed ${(x.obs*100).toFixed(2)}% (${x.events}/${x.n})<br>95% CI ${(x.lo*100).toFixed(2)}–${(x.hi*100).toFixed(2)}%`);});
+ txt(svg,l+(W-l-r)/2,H-8,"Predicted risk",{"text-anchor":"middle","font-size":12,fill:css("--ink2")});txt(svg,14,t+(H-t-b)/2,"Observed rate",{"text-anchor":"middle","font-size":12,fill:css("--ink2"),transform:`rotate(-90 14 ${t+(H-t-b)/2})`});
+ const [dev,ext]=dirs();txt(svg,X(top_)-4,t+14,`${L[S["c-m"]]} · hospital ${ext}`,{"text-anchor":"end","font-size":11.5,fill:css("--ink2")});}
+function dcaDraw(){const host=document.getElementById("d-chart");host.innerHTML="";const d=DATA.curves.dca.filter(r=>r.dir==S["r-dir"]&&r.landmark==+S["d-lm"]);if(!d.length)return;
+ const W=Math.max(420,host.clientWidth||520),H=360,l=60,r=16,t=12,b=46;const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"decision curves"},host);
+ const ts=[...new Set(d.map(x=>x.t))];const allv=d.flatMap(x=>[x.nb,x.all]).concat([0]);const mxv=Math.max(...d.map(x=>Math.max(x.nb,x.all)))*1.1,mnv=-mxv*.35;const tk=nice(mnv,mxv,5);
+ const X=v=>l+(v-ts[0])/(ts[ts.length-1]-ts[0])*(W-l-r),Y=v=>t+(tk[tk.length-1]-Math.max(tk[0],v))/(tk[tk.length-1]-tk[0])*(H-t-b);
+ tk.forEach(v=>{el("line",{x1:l,x2:W-r,y1:Y(v),y2:Y(v),stroke:css("--grid")},svg);txt(svg,l-6,Y(v)+4,(v*1000).toFixed(1),{"text-anchor":"end","font-size":11,fill:css("--ink2")});});
+ [0.01,0.02,0.03,0.04,0.05].forEach(v=>txt(svg,X(v),H-b+16,(v*100)+"%",{"text-anchor":"middle","font-size":11,fill:css("--ink2")}));
+ el("line",{x1:l,x2:W-r,y1:Y(0),y2:Y(0),stroke:css("--ink2"),"stroke-width":1.2},svg);
+ const allPts=ts.map(t_=>d.find(x=>x.t==t_)).map(x=>`${X(x.t)},${Y(x.all)}`).join(" ");el("polyline",{points:allPts,fill:"none",stroke:css("--ink2"),"stroke-dasharray":"5 4","stroke-width":1.6},svg);
+ REAL_M.forEach(m=>{const q=d.filter(x=>x.method==m).sort((a,b)=>a.t-b.t);const dash=m.endsWith("bio")||m=="static_logistic"?"6 3":"";
+  const pl=el("polyline",{points:q.map(x=>`${X(x.t)},${Y(x.nb)}`).join(" "),fill:"none",stroke:col(m),"stroke-width":2.2,"stroke-dasharray":dash,class:"mk"},svg);
+  q.forEach(x=>hover(el("circle",{cx:X(x.t),cy:Y(x.nb),r:7,fill:"transparent"},svg),`<b>${L[m]}</b><br>threshold ${(x.t*100).toFixed(2)}%<br>net benefit ${(x.nb*1000).toFixed(2)} per 1,000<br>alert everyone: ${(x.all*1000).toFixed(2)}`));});
+ if(d.some(x=>x.all<tk[0]))txt(svg,W-r-4,Y(tk[0])-6,"alert-everyone line continues below the axis",{"text-anchor":"end","font-size":10.5,fill:css("--ink2")});
+ txt(svg,l+(W-l-r)/2,H-8,"Alert threshold (predicted risk)",{"text-anchor":"middle","font-size":12,fill:css("--ink2")});txt(svg,14,t+(H-t-b)/2,"Net benefit per 1,000",{"text-anchor":"middle","font-size":12,fill:css("--ink2"),transform:`rotate(-90 14 ${t+(H-t-b)/2})`});
+ document.getElementById("d-legend").innerHTML=REAL_M.map(m=>`<span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${col(m)}" stroke-width="2.2" stroke-dasharray="${m.endsWith("bio")||m=="static_logistic"?"6 3":""}"/></svg>${L[m]}</span>`).join("")+`<span><svg width="22" height="8"><line x1="0" x2="22" y1="4" y2="4" stroke="${css("--ink2")}" stroke-dasharray="5 4" stroke-width="1.6"/></svg>Alert everyone</span><span>Solid line at 0 = alert no one</span>`;}
+
+/* ================= BAYES ================= */
+function bayesSetup(){seg("b-metric",[["auc","AUC difference"],["cal_slope","Calibration-slope difference"]],bayesDraw);}
+function bayesDraw(){const mk=S["b-metric"],sc=[];["linear","nonlinear"].forEach(t=>["regular","informative"].forEach(v=>[500,2000].forEach(n=>sc.push([t,v,n]))));
+ const rows=sc.map(([t,v,n])=>({label:`${t=="linear"?"Linear":"Non-linear"} · ${v} · n ${n}`,key:"joint_bayes",points:["internal","transport"].map(ts=>{const j=DATA.jl.find(r=>r.trajectory==t&&r.visits==v&&r.n_train==n&&r.test_set==ts&&r.landmark==2);if(!j)return{x:null};
+  const x=j[mk+"_mean"],e=1.96*j[mk+"_mcse"];return{x,lo:x-e,hi:x+e,filled:ts=="transport",tip:`<b>${t} · ${v} · n ${n}</b><br>${ts=="internal"?"Same hospital":"New hospital"}<br>joint − landmark Cox: <b>${f(x,3)}</b> (MCSE ${f(j[mk+"_mcse"],4)})<br>${j.n_reps} paired repetitions`};})}));
+ dotPlot(document.getElementById("b-chart"),rows,{ref:0,xlabel:mk=="auc"?"AUC difference (joint − landmark Cox bio)":"Calibration-slope difference",tickFmt:3,rowH:34});
+ const d=DATA.diag,h2=document.getElementById("b-rhat");h2.innerHTML="";const W=560,H=250,l=150,t=10;const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"R-hat per fit"},h2);
+ const g=r=>Math.log10(Math.max(r,1)-.99),X=r=>l+(g(r)-g(1))/(g(60)-g(1))*(W-l-20);const rh=(H-44)/sc.length;
+ [1.01,1.05,1.2,2,5,50].forEach(v=>{el("line",{x1:X(v),x2:X(v),y1:t,y2:H-32,stroke:v==1.05?css("--red"):css("--grid"),"stroke-dasharray":v==1.05?"4 3":""},svg);txt(svg,X(v),H-16,String(v),{"text-anchor":"middle","font-size":11,fill:css("--ink2")});});
+ sc.forEach(([tt,v,n],i)=>{const y=t+i*rh+rh/2;txt(svg,l-8,y+4,`${tt=="linear"?"Lin":"Non-lin"} · ${v=="regular"?"regular":"inform."} · ${n}`,{"text-anchor":"end","font-size":11});
+  d.filter(r=>r.trajectory==tt&&r.visits==v&&r.n_train==n).forEach((r,k)=>{const c=el("circle",{cx:X(r.stan_max_rhat_global),cy:y+((k%3)-1)*3.5,r:4.2,fill:r.flagged?css("--red"):css("--aqua"),"fill-opacity":.85,class:"mk"},svg);
+   hover(c,`<b>Fit rep ${r.rep}</b><br>max R-hat ${f(r.stan_max_rhat_global,3)}<br>min bulk ESS ${f(r.stan_min_ess_bulk_global,0)}<br>divergences ${r.stan_divergences}<br>${r.flagged?"<b>FLAGGED</b>":"passed"}`);});});
+ txt(svg,l+(W-l)/2,H,"max R-hat (log scale)",{"text-anchor":"middle","font-size":11,fill:css("--ink2")});
+ if(DATA.svn.length){const fits={};DATA.svn.forEach(r=>{const k=`${r.trajectory}|${r.visits}|${r.n_train}|${r.rep}`;(fits[k]=fits[k]||[]).push(r)});
+  const rw=Object.entries(fits).map(([k,rs])=>{const [t,v,n,rep]=k.split("|"),r=rs[0];return{t,v,n,rep,rs:r.stan_max_rhat_global_stan,rn:r.stan_max_rhat_global_numpyro,dv:r.stan_divergences_stan,dA:Math.max(...rs.map(x=>Math.abs(x.auc_stan-x.auc_numpyro)))}});
+  table(document.getElementById("b-svn"),[["Fit",r=>`${r.t} · ${r.v} · n ${r.n} · rep ${r.rep}`],["R-hat Stan",r=>`<span style="color:${r.rs>1.05?"var(--red)":"inherit"}">${f(r.rs,3)}</span>`],["R-hat NumPyro",r=>`<span style="color:${r.rn>1.05?"var(--red)":"inherit"}">${f(r.rn,3)}</span>`],["Stan div.",r=>r.dv],["Max AUC diff.",r=>f(r.dA,4)]],rw);}}
+
+/* ================= ABOUT ================= */
+function about(){document.getElementById("lock").textContent=DATA.meta.protocol_lock;document.getElementById("about-body").innerHTML=`
+<h2>Design, rigour &amp; responsible research</h2><p class="sub">Full detail in the repository: PROTOCOL.md · DEVIATIONS.md · RESPONSIBLE_RESEARCH.md · REPORTING_CHECKLIST.md</p>
+<div class="grid2"><div><h3>Design (ADEMP)</h3><ul>
+<li><b>Aims:</b> updating vs static; informative presence; transport to a new measurement policy; minority-group calibration; is a Bayesian joint model worth it?</li>
+<li><b>Data:</b> hidden health state (random intercept + slope ± Ornstein–Uhlenbeck drift) driving a Weibull hazard; noisy biomarker; regular or informative visits; 15% minority measured half as often.</li>
+<li><b>Design:</b> 2 × 2 × 2 = 8 scenarios × ${DATA.meta.core_reps} repetitions; independent test sets of 5,000 with complete follow-up.</li>
+<li><b>Estimand:</b> P(event in next 2 years | event-free at landmark s, history to s), s = 1, 2, 3 years.</li>
+<li><b>Measures:</b> AUC, calibration slope, minority calibration-in-the-large, net benefit at 15%, all with Monte Carlo SE.</li></ul>
+<h3>Rigour</h3><ul><li>Protocol hash-locked before final runs (${DATA.meta.protocol_lock}…); separate development and final seeds.</li>
+<li>23 automated tests incl. leakage guards: no information after the landmark can change a prediction.</li>
+<li>Every Cox fit audited: ${DATA.meta.cox_audit_reps} of ${DATA.meta.n_audit} repetitions refitted; all other methods reproduced bit for bit.</li>
+<li>Each real hospital evaluated exactly once per direction (enforced in code).</li><li>Every deviation logged, including the unflattering ones.</li></ul></div>
+<div><h3>Data ethics &amp; governance</h3><ul><li>Simulation data are synthetic: no personal data.</li><li>PhysioNet 2019 is openly licensed (CC BY 4.0); no linkage, no re-identification, raw data not redistributed.</li><li>Hospital unit codes excluded as predictors: site coding, not biology.</li></ul>
+<h3>Fairness</h3><ul><li>Unequal access to measurement is an equity issue: minority-group calibration is a <b>primary</b> measure.</li><li>Real data: results by sex. Ethnicity and deprivation are not in this dataset, so those disparities could not be checked.</li></ul>
+<h3>Intended use</h3><ul><li>A methods study. <b>Not a clinical tool</b>: no model here is validated for patient care.</li></ul>
+<h3>Exploratory analyses on this page</h3><ul><li>The real-data calibration curves and decision curves were added after the locked evaluation, from the saved predictions. They are labelled "Exploratory" and are not part of the pre-registered results.</li></ul></div></div>`;}
+
+/* ================= wiring ================= */
+const DRAW={overview:()=>{},patients:patientDraw,sim:simDraw,transport:trDraw,heat:heatDraw,real:()=>{realDraw();calDraw();dcaDraw();},bayes:bayesDraw,about:()=>{}};
+function go(tab){S.tab=tab;document.querySelectorAll("nav button").forEach(b=>b.setAttribute("aria-selected",String(b.dataset.tab==tab)));
+ document.querySelectorAll("section").forEach(s=>s.classList.toggle("active",s.id==tab));writeHash();DRAW[tab]();scrollTo({top:0});}
+document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
+function themeLabel(){document.getElementById("theme").textContent=document.documentElement.dataset.theme=="dark"?"☀ Light":"☾ Dark";}
+document.getElementById("theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=="dark"?"light":"dark";try{localStorage.setItem("theme",r.dataset.theme)}catch(e){}themeLabel();overview();DRAW[S.tab]();};
+document.getElementById("share").onclick=()=>{writeHash();navigator.clipboard?.writeText(location.href).then(()=>toast("Link to this exact view copied"),()=>toast("Copy the address bar to share this view"));};
+document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{const id=b.dataset.target;let blob,name;
+ if(b.dataset.dl=="csv"){if(!CSV[id])return;blob=new Blob([CSV[id]],{type:"text/csv"});name=id+".csv";}
+ else{const svgs=document.getElementById(id).querySelectorAll("svg");if(!svgs.length)return;const s=svgs[0].cloneNode(true);s.setAttribute("xmlns",NS);s.style.background=css("--surf");s.querySelectorAll(".mk").forEach(n=>n.removeAttribute("class"));
+  blob=new Blob([new XMLSerializer().serializeToString(s)],{type:"image/svg+xml"});name=id+".svg";}
+ const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);});
+try{const th=localStorage.getItem("theme");if(th)document.documentElement.dataset.theme=th;else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";}catch(e){}
+themeLabel();overview();patients();simSetup();trSetup();heatSetup();realSetup();bayesSetup();about();go(S.tab in DRAW?S.tab:"overview");
+addEventListener("resize",()=>{clearTimeout(window._r);window._r=setTimeout(()=>DRAW[S.tab](),150)});
+</script>
+</body>
+</html>

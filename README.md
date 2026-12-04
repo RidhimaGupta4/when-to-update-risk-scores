@@ -72,11 +72,17 @@ All numbers are means over 100 repetitions, at the 2-year landmark, with trainin
 
 ## Interactive dashboard
 
-Every result in this repository can be explored by scenario, landmark, measure and test set, with hover details and table views, in a self-contained dashboard. It is generated from the result files by `scripts/build_dashboard.py`, so it cannot drift from the analysis. Open **[the live dashboard](https://ridhimagupta4.github.io/when-to-update-risk-scores/)**, or `docs/index.html` locally.
+**[Open the live dashboard →](https://ridhimagupta4.github.io/when-to-update-risk-scores/)** (or open `docs/index.html` locally). One self-contained page, generated from the result files by `scripts/build_dashboard.py`, so it cannot drift from the analysis.
 
-| Overview | Real-data explorer |
-|---|---|
-| ![Dashboard overview](figures/dashboard_preview_overview.png) | ![Dashboard real data](figures/dashboard_preview_realdata.png) |
+- **Overview:** headline numbers, three question-and-answer cards with mini charts, and a scorecard of what held up on real data and what didn't.
+- **What models see:** simulated patients from the study's own simulator. Drag the prediction time to see what each method may use, switch between regular and informative visiting, and reveal the hidden state and outcome.
+- **Explorers:** every simulation scenario, the new-hospital test, a heatmap of all 288 paired comparisons, both real-data directions, and Bayesian-model diagnostics, including Stan vs NumPyro.
+- **Real-data calibration and decision curves:** computed from the saved locked predictions and labelled **exploratory** (not pre-registered).
+- **Built for reviewers:** hover details with Monte Carlo SEs and CIs, table views, CSV and SVG download per chart, shareable links to any exact view, dark mode, keyboard navigation, and reduced-motion support.
+
+| Overview | What models see | Real data |
+|---|---|---|
+| ![Dashboard overview](figures/dashboard_preview_overview.png) | ![What models see](figures/dashboard_preview_patients.png) | ![Real data](figures/dashboard_preview_realdata.png) |
 
 ---
 
