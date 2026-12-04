@@ -16,16 +16,6 @@ Traceback (most recent call last):
   File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 607, in __call__
     return [func(*args, **kwargs) for func, args, kwargs in self.items]
             ~~~~^^^^^^^^^^^^^^^^^
-  File "<repo>/scripts/run_simulation.py", line 52, in one
-    df = run_rep(cfg, traj, vis, n, rep, ss, include_bayes, only_bayes=include_bayes)
-         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<repo>/src/dynpred/simulation.py", line 65, in run_rep
-  File "<repo>/src/dynpred/methods.py", line 73, in fit_lm_cox
-    return {s: _fit_cox(df, cols, "lm_time", "lm_event") for s, df in lm_train.items()}
-               ~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "<repo>/src/dynpred/methods.py", line 51, in _fit_cox
-    cph.fit(df[cols + [duration, event]], duration_col=duration, event_col=event)
-    ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/site-packages/lifelines/utils/__init__.py", line 56, in f
     return function(model, *args, **kwargs)
   File "/usr/local/lib/python3.13/site-packages/lifelines/fitters/coxph_fitter.py", line 290, in fit
@@ -76,12 +66,6 @@ lifelines.exceptions.ConvergenceError: delta contains nan value(s). Convergence 
 The above exception was the direct cause of the following exception:
 
 Traceback (most recent call last):
-  File "<repo>/scripts/run_simulation.py", line 106, in <module>
-    main()
-    ~~~~^^
-  File "<repo>/scripts/run_simulation.py", line 100, in main
-    Parallel(n_jobs=args.jobs, verbose=5)(
-    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^
         delayed(one)(cfg, root, idx, traj, vis, n, rep, False, f) for idx, traj, vis, n, rep, f in tasks)
         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/local/lib/python3.13/site-packages/joblib/parallel.py", line 2098, in __call__
