@@ -80,6 +80,10 @@ Each of the two hospitals (20,336 and 20,000 ICU stays) served once as an untouc
 
 The data-generating mechanism is deliberately simple (one biomarker, one event, two visit policies). Effect sizes are specific to it; the mechanisms are what transfers. The joint model had fewer repetitions because of compute. The real-data check has few events per landmark (59–330), so its method comparisons are imprecise. Its natural extension is to multi-year primary-care records, where informative presence is most common.
 
+## 7. Responsible research
+
+The simulation uses synthetic data only. The real data are public under CC BY 4.0, were not linked or re-identified, and are not redistributed. The models are a methods demonstration, **not clinical tools**. Fairness was examined through minority-group calibration (simulation) and sex subgroups (real data); ethnicity and deprivation were unavailable. Details, including AI-assistance disclosure and computing footprint (about 13 CPU-hours), are in RESPONSIBLE_RESEARCH.md.
+
 ## References
 
 Morris TP, White IR, Crowther MJ (2019). *Statistics in Medicine* 38:2074–2102. · van Houwelingen HC (2007). *Scand J Stat* 34:70–85. · Rizopoulos D (2011). *Biometrics* 67:819–829. · Sisk R et al. (2021). *JAMIA* 28:155–166. · Reyna MA et al. (2020). *Crit Care Med* 48:210–217. · Van Calster B et al. (2016). *J Clin Epidemiol* 74:167–176. · Vickers AJ, Elkin EB (2006). *Med Decis Making* 26:565–574.

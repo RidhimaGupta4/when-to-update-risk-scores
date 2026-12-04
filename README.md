@@ -2,7 +2,31 @@
 
 ### A pre-registered simulation study of dynamic clinical prediction with irregular, informative measurements
 
-![tests](https://img.shields.io/badge/tests-23%20passing-2ea44f) ![protocol](https://img.shields.io/badge/protocol-pre--registered%20%26%20hash--locked-257de0) ![python](https://img.shields.io/badge/python-3.11%2B-3776ab) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+![tests](https://img.shields.io/badge/tests-23%20passing-2ea44f) ![protocol](https://img.shields.io/badge/protocol-pre--registered%20%26%20hash--locked-257de0) ![python](https://img.shields.io/badge/python-3.11%2B-3776ab) ![real data](https://img.shields.io/badge/real%20data-40%2C336%20ICU%20stays-00b894) ![license](https://img.shields.io/badge/license-MIT-lightgrey)
+
+![Study at a glance](figures/graphical_abstract.png)
+
+<p align="center">
+<a href="https://ridhimagupta4.github.io/when-to-update-risk-scores/"><b>📊 Interactive dashboard</b></a> ·
+<a href="REPORT.pdf"><b>📄 5-page report</b></a> ·
+<a href="PROTOCOL.md">📋 Pre-registered protocol</a> ·
+<a href="DEVIATIONS.md">⚠️ Deviations log</a> ·
+<a href="RESPONSIBLE_RESEARCH.md">🛡️ Responsible research</a> ·
+<a href="REPORTING_CHECKLIST.md">✅ Reporting checklist</a>
+</p>
+
+## Abstract
+
+**Background.** Routine health records are measured irregularly, and more often when patients are sicker. Risk models built on them can update as data arrive, and can also exploit *how often* a patient is measured. It is unclear when updating is worth its cost, and whether measurement-frequency information survives a move to a hospital with different testing habits.
+
+**Methods.** A pre-registered, hash-locked simulation study (ADEMP) compared seven approaches across 8 scenarios × 100 repetitions: a static Cox model, landmark Cox and gradient boosting with and without visit-timing features, a Bayesian joint model, and an oracle. Each model was tested at its own "hospital" and at one with the opposite measurement policy. The lessons were then checked on 40,336 ICU stays from two US hospital systems (PhysioNet/CinC 2019), each hospital used once as an untouched external test.
+
+**Results.** In simulation, updating improved AUC by 0.036–0.046 and net benefit by 8–11 per 1,000 patients. Visit-timing features added at most 0.004 AUC at home, but cut the calibration slope to 0.40–0.82 at a new hospital. Boosting under-estimated risk in an under-measured minority group in every scenario. The Bayesian joint model gave no meaningful gain and failed its convergence rule in 18 of 100 fits, a failure reproduced independently in Stan. On real data, updating again helped late in the stay. The measurement-frequency warning was only partly borne out. Boosting, not the simple model, discriminated best, contradicting the simulation.
+
+**Conclusions.** Update risk scores. Treat measurement-frequency features as site-specific until they are validated at a site with a different testing policy. Check calibration in groups that are measured less. Do not generalise "simple beats flexible" from a stylised simulation to rich real data.
+
+---
+
 
 In routine health data, sicker patients are measured more often, at irregular times. Risk models built on these records face three questions that a single benchmark score cannot answer:
 
@@ -43,6 +67,16 @@ All numbers are means over 100 repetitions, at the 2-year landmark, with trainin
 **In one sentence:** update the risk score; treat measurement-frequency features as site-specific until shown otherwise; and do not assume that the simple model wins on rich real data. The simulation's "simple beats flexible" result held in its own world but not in the ICU data.
 
 ![Results at a glance](figures/fig0_overview_heatmap.png)
+
+---
+
+## Interactive dashboard
+
+Every result in this repository can be explored by scenario, landmark, measure and test set, with hover details and table views, in a self-contained dashboard. It is generated from the result files by `scripts/build_dashboard.py`, so it cannot drift from the analysis. Open **[the live dashboard](https://ridhimagupta4.github.io/when-to-update-risk-scores/)**, or `docs/index.html` locally.
+
+| Overview | Real-data explorer |
+|---|---|
+| ![Dashboard overview](figures/dashboard_preview_overview.png) | ![Dashboard real data](figures/dashboard_preview_realdata.png) |
 
 ---
 
@@ -176,6 +210,34 @@ Every rule below is enforced in code. Rules marked 🧪 have an automated test (
 
 ---
 
+## Threats to validity
+
+| Type | Threat | How it was addressed | What remains |
+|---|---|---|---|
+| **Internal** | Information leaking from after the prediction time | Leakage rules enforced in code and covered by tests (no later measurement can change a prediction) | None known |
+| | Analysis tuned to the results | Protocol hash-locked; separate development and final seeds; external hospital read once (flag file) | Two procedures were added during the run (Cox fallback, at-risk rule). Both are documented, and neither was chosen by looking at performance. |
+| | Silent numerical failures | Audit of every Cox fit; joint-model convergence rule; Stan cross-check | Joint-model results at n = 2000 rest on 5 repetitions per scenario |
+| **External** | Simulation too simple to generalise | Two trajectory shapes, two visit regimes, two sample sizes; real-data check | One biomarker and linear effects. Finding 3 did **not** generalise to real data. |
+| | Two hospitals are a small sample of sites | Both directions evaluated | Results may not transfer to UK settings or to multi-year primary-care records |
+| **Construct** | Sepsis label ≠ clinical sepsis | Label definition and 6-hour shift explained | The label is an algorithmic definition, not a clinician diagnosis |
+| | The 15% net-benefit threshold | Pre-specified, reported unchanged | Uninformative at a 1–2% event rate |
+| **Statistical conclusion** | Monte Carlo noise mistaken for an effect | MCSE on every simulation estimate; paired comparisons | — |
+| | Few real-data events | Bootstrap CIs; results called "inconclusive" where they overlap | No paired test between real-data methods was pre-registered |
+
+## Responsible research
+
+Covered in full in [`RESPONSIBLE_RESEARCH.md`](RESPONSIBLE_RESEARCH.md):
+
+- **Data provenance and licensing:** synthetic data; PhysioNet under CC BY 4.0, integrity-checked.
+- **Data ethics and governance:** no linkage, no re-identification, raw data not redistributed, hospital unit codes excluded.
+- **Intended use:** a methods study, **not a clinical tool**.
+- **Fairness:** minority-group calibration as a primary measure; real-data sex subgroups; ethnicity and deprivation unavailable, stated as a gap.
+- **Integrity:** pre-registration, every deviation logged, and negative results reported with the same prominence as positive ones.
+- **AI assistance:** disclosed.
+- **Computing footprint:** about 13 CPU-hours, no GPU.
+
+The self-assessed ADEMP and TRIPOD+AI checklist is in [`REPORTING_CHECKLIST.md`](REPORTING_CHECKLIST.md).
+
 ## Reproduce
 
 ```bash
@@ -186,6 +248,7 @@ make final       # pre-registered final runs (≈ 1 h core + ≈ 1.5 h joint mod
 make analyse     # tables with Monte Carlo SEs   -> results/tables/
 make figures     # figures (PNG + SVG)           -> figures/
 make stan-check  # Stan cross-check of the joint model (needs CmdStan; set CMDSTAN=/path/to/cmdstan)
+make dashboard   # rebuild the interactive dashboard -> docs/index.html (GitHub Pages)
 ```
 
 Package versions are pinned in `requirements.txt`. The final simulation outputs (one CSV per repetition) are included, so `make analyse figures` reproduces every number and figure without rerunning the simulation.
@@ -196,6 +259,11 @@ Package versions are pinned in `requirements.txt`. The final simulation outputs 
 ├── PROTOCOL.md                 pre-registered ADEMP protocol (hash-locked)
 ├── protocol.lock               SHA-256 of the protocol files
 ├── DEVIATIONS.md               everything that went wrong, and what was done
+├── RESPONSIBLE_RESEARCH.md     data ethics, fairness, intended use, AI assistance, compute
+├── REPORTING_CHECKLIST.md      self-assessed ADEMP + TRIPOD+AI checklist
+├── REPORT.md / REPORT.pdf      5-page paper-style report
+├── docs/index.html             interactive dashboard (GitHub Pages)
+├── stan/joint_model.stan       Stan version of the joint model (cross-check)
 ├── config/protocol.yaml        machine-readable protocol (scenarios, seeds, repetitions)
 ├── src/dynpred/
 │   ├── dgm.py                  data-generating mechanism (hidden state, events, visits)
@@ -209,7 +277,8 @@ Package versions are pinned in `requirements.txt`. The final simulation outputs 
 ├── tests/                      leakage, correctness and Part B pipeline tests
 ├── results/sim/final/          raw per-repetition results + convergence audit
 ├── results/tables/             summary tables (means, MCSEs, paired differences)
-└── figures/                    all figures, PNG (300 dpi) and SVG
+├── results/realdata/           Part B results (internal CV, locked external evaluations)
+└── figures/                    all figures, PNG (300 dpi) and SVG, incl. graphical abstract
 ```
 
 ## Limitations
@@ -220,6 +289,22 @@ Package versions are pinned in `requirements.txt`. The final simulation outputs 
 - **Boosting used a small, fixed tuning grid** (depth 2–3, 100 or 250 trees). A larger search might narrow its gap with landmark Cox at n = 2000. It is unlikely to fix the minority under-estimation, which did not shrink with 4× more data.
 - **Part B has few events** (59–330 sepsis cases per landmark), so differences between methods are imprecise, and no paired test between methods was pre-registered. ICU hourly data also differ from the years-long primary-care records where informative presence is most studied. The 15% net-benefit threshold, fixed for the simulation, is uninformative at a 1–2% event rate.
 
+## How to cite
+
+```bibtex
+@software{gupta_when_to_update_2026,
+  author  = {Gupta, Ridhima},
+  title   = {When is an updating risk score worth it? A pre-registered simulation study of dynamic clinical prediction with irregular, informative measurements},
+  year    = {2026},
+  url     = {https://github.com/RidhimaGupta4/when-to-update-risk-scores},
+  license = {MIT}
+}
+```
+
+## Acknowledgements
+
+The real-data analysis uses the PhysioNet/Computing in Cardiology Challenge 2019 data, made openly available by its organisers (Reyna et al.) through PhysioNet. Built with NumPy, SciPy, pandas, scikit-learn, lifelines, JAX/NumPyro, CmdStan/CmdStanPy and Matplotlib.
+
 ## References
 
 - Morris TP, White IR, Crowther MJ. Using simulation studies to evaluate statistical methods. *Statistics in Medicine* 2019; 38(11): 2074–2102.
@@ -229,6 +314,9 @@ Package versions are pinned in `requirements.txt`. The final simulation outputs 
 - Reyna MA, Josef CS, Jeter R, et al. Early prediction of sepsis from clinical data: the PhysioNet/Computing in Cardiology Challenge 2019. *Critical Care Medicine* 2020; 48(2): 210–217.
 - Van Calster B, Nieboer D, Vergouwe Y, et al. A calibration hierarchy for risk models was defined: from utopia to empirical data. *Journal of Clinical Epidemiology* 2016; 74: 167–176.
 - Vickers AJ, Elkin EB. Decision curve analysis: a novel method for evaluating prediction models. *Medical Decision Making* 2006; 26(6): 565–574.
+- Collins GS, Moons KGM, Dhiman P, et al. TRIPOD+AI statement: updated guidance for reporting clinical prediction models that use regression or machine learning methods. *BMJ* 2024; 385: e078378.
+- Reyna M, Josef C, Jeter R, et al. *Early Prediction of Sepsis from Clinical Data: The PhysioNet/Computing in Cardiology Challenge 2019* (version 1.0.0). PhysioNet, 2019. doi:10.13026/v64v-d857.
+- Pollard T, Moody BE, Lehman L, et al. PhysioNet as a global platform for biomedical research. *Nature Health* 2026. doi:10.1038/s44360-026-00096-z.
 
 ---
 

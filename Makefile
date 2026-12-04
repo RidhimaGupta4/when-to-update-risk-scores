@@ -1,4 +1,4 @@
-.PHONY: install test dev final analyse figures realdata-dev realdata-final stan-check all clean-dev
+.PHONY: install test dev final analyse figures realdata-dev realdata-final stan-check dashboard all clean-dev
 
 PY ?= python3
 
@@ -32,7 +32,11 @@ stan-check:      ## refit the joint model in Stan on the same seeds and compare 
 	$(PY) scripts/run_stan_crosscheck.py
 	$(PY) scripts/compare_stan_numpyro.py
 
-all: test final analyse figures
+dashboard:       ## interactive dashboard -> docs/index.html, graphical abstract
+	$(PY) scripts/build_dashboard.py
+	cd scripts && $(PY) make_graphical_abstract.py
+
+all: test final analyse figures dashboard
 
 clean-dev:
 	rm -rf results/sim/dev
