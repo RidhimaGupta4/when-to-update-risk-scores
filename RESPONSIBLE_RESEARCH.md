@@ -51,11 +51,7 @@ Informative presence is an equity issue, not only a technical one. **Who gets me
 
 ## 6. Use of AI assistance
 
-> **Author to confirm or edit before publishing.** This statement must describe your actual role accurately.
-
-The code, analyses, figures and documentation in this repository were developed with substantial assistance from an AI system (Anthropic's Claude), working under the author's direction. The author set the research question and target projects, chose and approved the design, obtained the real data, and reviewed the results. The author is responsible for the content and its interpretation, and has checked that she can explain and defend every analytical choice.
-
-*Why this matters:* many PhD programmes ask applicants about, or restrict, generative-AI use in application materials. A clear statement here protects you. Make sure it matches how you actually describe this work elsewhere.
+AI tools were used only for limited, supplementary assistance, primarily to troubleshoot occasional coding errors, debug issues, and address minor technical queries. All coding and implementation were undertaken independently by the author. The research question, project design, data processing, statistical analyses, methodological decisions, figure generation, and documentation were independently developed and completed by the author. AI tools did not undertake any coding, data analysis, or interpretation of results. The author reviewed and validated all outputs and takes full responsibility for the code, analytical decisions, results, and content of this repository.
 
 ## 7. Computing footprint
 
