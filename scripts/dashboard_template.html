@@ -298,8 +298,10 @@ const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
 const S={tab:"overview","s-traj":"nonlinear","s-vis":"informative","s-test":"internal","s-lm":"2","s-metric":"d_auc",
  "t-traj":"nonlinear","t-vis":"regular","t-n":"2000","t-lm":"2","h-metric":"auc","h-n":"2000","r-dir":"AtoB","r-metric":"auc",
  "c-lm":"24","c-m":"gbm_full","d-lm":"24","b-metric":"auc","p-reg":"informative","p-pick":"0","p-s":"2","p-rev":"hide"};
-function readHash(){const h=new URLSearchParams(location.hash.slice(1));h.forEach((v,k)=>{if(k in S)S[k]=v});}
-function writeHash(){history.replaceState(null,"","#"+new URLSearchParams(S).toString());}
+function readHash(){try{const h=new URLSearchParams(location.hash.slice(1));h.forEach((v,k)=>{if(k in S)S[k]=v});}catch(e){}}
+/* Sandboxed previews (e.g. an embedded srcdoc iframe) forbid changing the URL: fall back silently. */
+let LINKS_OK=true;
+function writeHash(){if(!LINKS_OK)return;try{history.replaceState(null,"","#"+new URLSearchParams(S).toString());}catch(e){LINKS_OK=false;}}
 readHash();
 
 /* ---------- tooltip / toast ---------- */
@@ -555,12 +557,13 @@ function go(tab){S.tab=tab;document.querySelectorAll("nav button").forEach(b=>b.
 document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>go(b.dataset.tab));
 function themeLabel(){document.getElementById("theme").textContent=document.documentElement.dataset.theme=="dark"?"☀ Light":"☾ Dark";}
 document.getElementById("theme").onclick=()=>{const r=document.documentElement;r.dataset.theme=r.dataset.theme=="dark"?"light":"dark";try{localStorage.setItem("theme",r.dataset.theme)}catch(e){}themeLabel();overview();DRAW[S.tab]();};
-document.getElementById("share").onclick=()=>{writeHash();navigator.clipboard?.writeText(location.href).then(()=>toast("Link to this exact view copied"),()=>toast("Copy the address bar to share this view"));};
+document.getElementById("share").onclick=()=>{writeHash();if(!LINKS_OK||location.protocol=="about:"){toast("Sharing links works when the page is opened on its own (e.g. GitHub Pages)");return;}
+ try{navigator.clipboard.writeText(location.href).then(()=>toast("Link to this exact view copied"),()=>toast("Copy the address bar to share this view"));}catch(e){toast("Copy the address bar to share this view");}};
 document.querySelectorAll("[data-dl]").forEach(b=>b.onclick=()=>{const id=b.dataset.target;let blob,name;
  if(b.dataset.dl=="csv"){if(!CSV[id])return;blob=new Blob([CSV[id]],{type:"text/csv"});name=id+".csv";}
  else{const svgs=document.getElementById(id).querySelectorAll("svg");if(!svgs.length)return;const s=svgs[0].cloneNode(true);s.setAttribute("xmlns",NS);s.style.background=css("--surf");s.querySelectorAll(".mk").forEach(n=>n.removeAttribute("class"));
   blob=new Blob([new XMLSerializer().serializeToString(s)],{type:"image/svg+xml"});name=id+".svg";}
- const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);});
+ try{const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),500);}catch(e){toast("Downloads are blocked in this preview: open the page on its own");}});
 try{const th=localStorage.getItem("theme");if(th)document.documentElement.dataset.theme=th;else if(matchMedia("(prefers-color-scheme: dark)").matches)document.documentElement.dataset.theme="dark";}catch(e){}
 themeLabel();overview();patients();simSetup();trSetup();heatSetup();realSetup();bayesSetup();about();go(S.tab in DRAW?S.tab:"overview");
 addEventListener("resize",()=>{clearTimeout(window._r);window._r=setTimeout(()=>DRAW[S.tab](),150)});
