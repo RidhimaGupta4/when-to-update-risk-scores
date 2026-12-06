@@ -1,4 +1,4 @@
-# When is an updating risk score worth it?
+# When is an updating risk score worth it? 
 
 ### A pre-registered simulation study of dynamic clinical prediction with irregular, informative measurements
 
